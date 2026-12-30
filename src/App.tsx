@@ -4,6 +4,7 @@ import { ReactLenis } from 'lenis/react'
 import { routes } from './routes'
 import Layout from './components/Layout'
 import { reportRenderStatus } from './components/kit/renderStatus'
+import { ProtocolContentProvider } from './context/ProtocolContentContext'
 
 const pages = import.meta.glob('./pages/*.tsx')
 
@@ -188,6 +189,7 @@ function App() {
             </div>
           }
         >
+        <ProtocolContentProvider>
           <Routes>
             <Route element={<Layout />}>
               {routes.map((route) => {
@@ -198,6 +200,7 @@ function App() {
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+        </ProtocolContentProvider>
         </Suspense>
       </RenderErrorBoundary>
     </ReactLenis>
