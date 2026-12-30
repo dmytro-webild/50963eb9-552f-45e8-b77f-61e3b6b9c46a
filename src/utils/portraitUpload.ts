@@ -1,11 +1,24 @@
-const MAX_DIMENSION = 320;
-const JPEG_QUALITY = 0.85;
+const DEFAULT_MAX_DIMENSION = 320;
+const DEFAULT_JPEG_QUALITY = 0.85;
+
+export type ImageUploadOptions = {
+  maxDimension?: number;
+  quality?: number;
+  mimeType?: "image/jpeg" | "image/webp";
+};
 
 /**
- * Reads an uploaded image file and resizes it into a compact data URL
- * so multiple player portraits fit reliably in browser localStorage.
+ * Reads an uploaded image file and resizes/compresses it into a compact data URL
+ * so images fit reliably in browser localStorage.
  */
-export function readPortraitFile(file: File): Promise<string> {
+export function readCmsImageFile(
+  file: File,
+  options: ImageUploadOptions = {},
+): Promise<string> {
+  const maxDimension = options.maxDimension ?? DEFAULT_MAX_DIMENSION;
+  const quality = options.quality ?? DEFAULT_JPEG_QUALITY;
+  const mimeType = options.mimeType ?? "image/jpeg";
+
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith("image/")) {
       reject(new Error("Please select a valid image file."));
@@ -21,11 +34,17 @@ export function readPortraitFile(file: File): Promise<string> {
         return;
       }
 
+      // Preserve small SVGs directly
+      if (file.type === "image/svg+xml") {
+        resolve(source);
+        return;
+      }
+
       const image = new Image();
       image.onerror = () => reject(new Error("Could not process the selected image."));
       image.onload = () => {
         const { width, height } = image;
-        const scale = Math.min(1, MAX_DIMENSION / Math.max(width, height, 1));
+        const scale = Math.min(1, maxDimension / Math.max(width, height, 1));
         const targetWidth = Math.max(1, Math.round(width * scale));
         const targetHeight = Math.max(1, Math.round(height * scale));
 
@@ -41,7 +60,7 @@ export function readPortraitFile(file: File): Promise<string> {
 
         ctx.drawImage(image, 0, 0, targetWidth, targetHeight);
         try {
-          resolve(canvas.toDataURL("image/jpeg", JPEG_QUALITY));
+          resolve(canvas.toDataURL(mimeType, quality));
         } catch {
           resolve(source);
         }
@@ -49,5 +68,17 @@ export function readPortraitFile(file: File): Promise<string> {
       image.src = source;
     };
     reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Reads an uploaded player portrait file and resizes it into a compact data URL
+ * so multiple player portraits fit reliably in browser localStorage.
+ */
+export function readPortraitFile(file: File): Promise<string> {
+  return readCmsImageFile(file, {
+    maxDimension: DEFAULT_MAX_DIMENSION,
+    quality: DEFAULT_JPEG_QUALITY,
+    mimeType: "image/jpeg",
   });
 }

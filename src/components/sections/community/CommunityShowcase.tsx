@@ -80,13 +80,15 @@ const CommunityShowcase = ({
           className="relative overflow-hidden rounded-[var(--radius-image)] border border-foreground/15 bg-muted"
         >
           <div className="relative aspect-[16/10] w-full sm:aspect-[16/8] lg:aspect-[21/9]">
-            <Media
-              src={leadMedia.imageSrc}
-              alt={leadMedia.imageAlt}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 size-full object-cover"
-            />
+            {leadMedia.imageSrc.trim() && (
+              <Media
+                src={leadMedia.imageSrc}
+                alt={leadMedia.imageAlt}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 size-full object-cover"
+              />
+            )}
             <div
               aria-hidden="true"
               className="pointer-events-none hidden sm:block absolute inset-0 bg-[linear-gradient(0deg,color-mix(in_srgb,var(--background)_88%,transparent)_0%,color-mix(in_srgb,var(--background)_25%,transparent)_45%,transparent_100%)]"
@@ -129,19 +131,21 @@ const CommunityShowcase = ({
                 aria-hidden="true"
                 className={cn("h-px w-full", pillar.featured ? "h-1 bg-accent" : "bg-foreground/30")}
               />
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
-                <Media
-                  src={pillar.imageSrc}
-                  alt={pillar.imageAlt}
-                  loading="lazy"
-                  decoding="async"
-                  className="size-full object-cover transition-transform duration-700 ease-[var(--ease-out)] hover:scale-[1.03]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,color-mix(in_srgb,var(--background)_65%,transparent)_0%,transparent_60%)]"
-                />
-              </div>
+              {pillar.imageSrc.trim() && (
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                  <Media
+                    src={pillar.imageSrc}
+                    alt={pillar.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-full object-cover transition-transform duration-700 ease-[var(--ease-out)] hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,color-mix(in_srgb,var(--background)_65%,transparent)_0%,transparent_60%)]"
+                  />
+                </div>
+              )}
 
               <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6 lg:p-8">
                 <div className="flex items-center justify-between gap-3">

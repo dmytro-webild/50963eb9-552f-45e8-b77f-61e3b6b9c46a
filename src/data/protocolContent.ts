@@ -1,9 +1,147 @@
 export type SectionVisibility = {
-  communityShowcase: boolean;
-  playerStories: boolean;
-  faqGuide: boolean;
+  hero: boolean;
+  statement: boolean;
+  planSteps: boolean;
   conversionJourney: boolean;
+  communityShowcase: boolean;
+  alliancesGallery: boolean;
+  tierReference: boolean;
+  migrationCenter: boolean;
+  playerStories: boolean;
+  metricsOverview: boolean;
+  faqGuide: boolean;
   recruitmentDirectory: boolean;
+  contactCard: boolean;
+};
+
+export type SiteSettingsContent = {
+  brand: string;
+  logoSrc: string;
+  navCtaText: string;
+  navCtaHref: string;
+  discordHref: string;
+  youtubeHref: string;
+  footerCredit: string;
+  privacyHref: string;
+};
+
+export type HeroStat = {
+  id: string;
+  value: string;
+  label: string;
+};
+
+export type HeroSectionContent = {
+  title: string;
+  description: string;
+  videoSrc: string;
+  imageSrc: string;
+  imageAlt: string;
+  primaryButtonText: string;
+  primaryButtonHref: string;
+  secondaryButtonText: string;
+  secondaryButtonHref: string;
+  stats: HeroStat[];
+};
+
+export type StatementPart = {
+  id: string;
+  text: string;
+  highlight: boolean;
+};
+
+export type StatementPhoto = {
+  id: string;
+  imageSrc: string;
+  imageAlt: string;
+};
+
+export type StatementSectionContent = {
+  parts: StatementPart[];
+  authorName: string;
+  authorRole: string;
+  photos: StatementPhoto[];
+};
+
+export type PlanStepItem = {
+  id: string;
+  title: string;
+  description: string;
+  meta: string;
+  href: string;
+  imageSrc: string;
+  imageAlt: string;
+};
+
+export type PlanStepsSectionContent = {
+  title: string;
+  viewText: string;
+  items: PlanStepItem[];
+};
+
+export type GalleryItem = {
+  id: string;
+  name?: string;
+  imageSrc: string;
+  imageAlt: string;
+};
+
+export type AlliancesGalleryContent = {
+  title: string;
+  items: GalleryItem[];
+};
+
+export type MigrationTierPlan = {
+  id: string;
+  name: string;
+  price: string;
+  period: string;
+  description: string;
+  features: string[];
+  ctaText: string;
+  ctaHref: string;
+  featured: boolean;
+};
+
+export type TierReferenceContent = {
+  title: string;
+  ariaLabel: string;
+  items: MigrationTierPlan[];
+};
+
+export type MigrationCenterHeaderContent = {
+  title: string;
+  subtitle: string;
+};
+
+export type MetricItem = {
+  id: string;
+  value: number | string;
+  prefix?: string;
+  suffix?: string;
+  label: string;
+};
+
+export type MetricsOverviewContent = {
+  title: string;
+  ariaLabel: string;
+  items: MetricItem[];
+};
+
+export type ContactCardContent = {
+  title: string;
+  description: string;
+  ghostWord: string;
+  labels: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    message: string;
+  };
+  submitText: string;
+  successText: string;
+  sendingText: string;
+  errorText: string;
 };
 
 export type CommunityPillar = {
@@ -37,13 +175,7 @@ export type PlayerStory = {
   isPlaceholder: boolean;
 };
 
-export type FaqCategoryId =
-  | "migration-basics"
-  | "migration-tiers"
-  | "migration-passes"
-  | "eligibility"
-  | "alliance-selection"
-  | "applications";
+export type FaqCategoryId = string;
 
 export type FaqCategory = {
   id: FaqCategoryId;
@@ -98,25 +230,333 @@ export type CommunityShowcaseContent = {
 
 export type ProtocolContentData = {
   sectionVisibility: SectionVisibility;
+  siteSettings: SiteSettingsContent;
+  hero: HeroSectionContent;
+  statement: StatementSectionContent;
+  planSteps: PlanStepsSectionContent;
+  journeySteps: JourneyStep[];
   communityShowcase: CommunityShowcaseContent;
+  alliancesGallery: AlliancesGalleryContent;
+  tierReference: TierReferenceContent;
+  migrationCenter: MigrationCenterHeaderContent;
   playerStories: PlayerStory[];
+  metricsOverview: MetricsOverviewContent;
   faqCategories: FaqCategory[];
   faqItems: FaqItem[];
   allianceContacts: AllianceContact[];
-  journeySteps: JourneyStep[];
+  contactCard: ContactCardContent;
 };
 
 /**
- * Editable Phase 4 configuration for PROTOCOL 778.
- * Toggle section visibility, featured flags, and update real community content,
- * player stories, FAQ entries, and alliance contacts here or via /admin.
+ * Editable full-site CMS configuration for PROTOCOL 778.
+ * Manage every section via /admin or update defaults here.
  */
 export const SECTION_VISIBILITY: SectionVisibility = {
-  communityShowcase: true,
-  playerStories: true,
-  faqGuide: true,
+  hero: true,
+  statement: true,
+  planSteps: true,
   conversionJourney: true,
+  communityShowcase: true,
+  alliancesGallery: true,
+  tierReference: true,
+  migrationCenter: true,
+  playerStories: true,
+  metricsOverview: true,
+  faqGuide: true,
   recruitmentDirectory: true,
+  contactCard: true,
+};
+
+export const SITE_SETTINGS: SiteSettingsContent = {
+  brand: "PROTOCOL 778",
+  logoSrc:
+    "https://storage.googleapis.com/webild/generated/logos/50963eb9-552f-45e8-b77f-61e3b6b9c46a-1798614836892.svg",
+  navCtaText: "Find Your Alliance »",
+  navCtaHref: "#gallery",
+  discordHref: "#",
+  youtubeHref: "#",
+  footerCredit:
+    "© 2026 PROTOCOL 778. State 778 community hub for Last Z: Survival. Not affiliated with the game developer.",
+  privacyHref: "#",
+};
+
+export const HERO_CONTENT: HeroSectionContent = {
+  title: "PROTOCOL 778",
+  description:
+    "Your next move starts here. Discover your next destination. Explore eleven unique alliances. Find your place in State 778.",
+  videoSrc:
+    "https://storage.googleapis.com/webild/users/user_3OBPAKAO9IBJGM6y69s72hveZgH/generated/videos/first-build-50963eb9-552f-45e8-b77f-61e3b6b9c46a-1798614847888.mp4",
+  imageSrc: "https://img.b2bpic.net/free-photo/control-table-spacecraft-from-inside_23-2151828218.jpg",
+  imageAlt: "Control table of a spacecraft from the inside",
+  primaryButtonText: "Discover State 778",
+  primaryButtonHref: "#statement-highlight-quote-1",
+  secondaryButtonText: "Find your alliance",
+  secondaryButtonHref: "#gallery",
+  stats: [
+    { id: "hero-stat-1", value: "778", label: "Target state" },
+    { id: "hero-stat-2", value: "11", label: "Alliances" },
+    { id: "hero-stat-3", value: "3", label: "Tier references" },
+  ],
+};
+
+export const STATEMENT_CONTENT: StatementSectionContent = {
+  parts: [
+    {
+      id: "stmt-1",
+      text: "One state, eleven alliances, one destination. State 778 brings eleven distinct groups together in Last Z: Survival,",
+      highlight: false,
+    },
+    {
+      id: "stmt-2",
+      text: "presented side by side.",
+      highlight: true,
+    },
+    {
+      id: "stmt-3",
+      text: "Review the supplied historical snapshot, compare your options, and follow a direct path from",
+      highlight: false,
+    },
+    {
+      id: "stmt-4",
+      text: "discovery to migration.",
+      highlight: true,
+    },
+  ],
+  authorName: "PROTOCOL 778",
+  authorRole: "State 778 hub",
+  photos: [
+    {
+      id: "stmt-photo-1",
+      imageSrc: "https://img.b2bpic.net/free-photo/control-table-spacecraft_23-2151828247.jpg",
+      imageAlt: "Control table of a spacecraft",
+    },
+    {
+      id: "stmt-photo-2",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/world-map-installed-wall-with-purple-neon-lights-dark-room_140725-8481.jpg",
+      imageAlt: "World map installed on the wall with purple neon lights in the dark room",
+    },
+  ],
+};
+
+export const PLAN_STEPS_CONTENT: PlanStepsSectionContent = {
+  title: "Plan your move to State 778",
+  viewText: "View",
+  items: [
+    {
+      id: "plan-1",
+      title: "Discover",
+      description: "Get oriented with State 778 as one coordinated destination.",
+      meta: "Step 01",
+      href: "#statement-highlight-quote-1",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/modern-command-center-with-data-visualization_23-2152001139.jpg",
+      imageAlt: "Modern command center with data visualization",
+    },
+    {
+      id: "plan-2",
+      title: "Explore",
+      description: "Browse all eleven alliances and compare their historical ranking snapshots.",
+      meta: "Step 02",
+      href: "#gallery",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/army-officers-managing-air-traffic-control-using-radar-surveillance-software-tablet-close-up_482257-134620.jpg",
+      imageAlt:
+        "Army officers managing air traffic control using radar surveillance software on tablet close up of",
+    },
+    {
+      id: "plan-3",
+      title: "Assess",
+      description: "Review migration requirements and alliance profiles.",
+      meta: "Step 03",
+      href: "#pricing-line-columns",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/3d-shapes-glowing-with-bright-holographic-colors_23-2151037171.jpg",
+      imageAlt: "3d shapes glowing with bright holographic colors",
+    },
+    {
+      id: "plan-4",
+      title: "Choose",
+      description: "Select the alliance that fits your goals.",
+      meta: "Step 04",
+      href: "#gallery",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/empty-dark-room-modern-futuristic-sci-fi-background-3d-illustration_35913-2392.jpg",
+      imageAlt: "Empty dark room, Modern Futuristic Sci Fi Background. 3D illustration",
+    },
+    {
+      id: "plan-5",
+      title: "Apply",
+      description: "Coordinate your move with State 778 contacts.",
+      meta: "Step 05",
+      href: "#contact",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/high-tech-ar-headset-surrounded-by-bright-blue-neon-colors_23-2151255147.jpg",
+      imageAlt: "High-tech ar headset surrounded by bright blue neon colors",
+    },
+  ],
+};
+
+export const ALLIANCES_GALLERY_CONTENT: AlliancesGalleryContent = {
+  title: "Alliances",
+  items: [
+    {
+      id: "gal-1",
+      name: "Alliance 01",
+      imageSrc: "https://img.b2bpic.net/free-photo/cybersecurity-concept-illustration_23-2151883546.jpg",
+      imageAlt: "Cybersecurity concept illustration",
+    },
+    {
+      id: "gal-2",
+      name: "Alliance 02",
+      imageSrc: "https://img.b2bpic.net/free-photo/intricate-3d-cross-with-bright-lights_23-2151004868.jpg",
+      imageAlt: "Intricate 3d cross with bright lights",
+    },
+    {
+      id: "gal-3",
+      name: "Alliance 03",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/abstract-metallic-textures-perforated-metal-background_1048-6358.jpg",
+      imageAlt: "Abstract metallic textures on a perforated metal background",
+    },
+    {
+      id: "gal-4",
+      name: "Alliance 04",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/3d-cracked-grunge-metal-background-with-cogs-gears_1048-11667.jpg",
+      imageAlt: "3D cracked grunge metal background with cogs and gears",
+    },
+    {
+      id: "gal-5",
+      name: "Alliance 05",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/inside-view-pipe-tube-pipeline-construction_342744-362.jpg",
+      imageAlt: "Inside view of pipe tube on a pipeline construction",
+    },
+    {
+      id: "gal-6",
+      name: "Alliance 06",
+      imageSrc: "https://img.b2bpic.net/free-photo/rounded-metallic-shape-background_1048-1913.jpg",
+      imageAlt: "Rounded metallic shape background",
+    },
+    {
+      id: "gal-7",
+      name: "Alliance 07",
+      imageSrc: "https://img.b2bpic.net/free-photo/metallic-background-with-squared-shapes_1048-1931.jpg",
+      imageAlt: "Metallic background with squared shapes",
+    },
+    {
+      id: "gal-8",
+      name: "Alliance 08",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/roundel-parking-garage-hamburg-germany_181624-42134.jpg",
+      imageAlt: "roundel in a parking garage in Hamburg, Germany",
+    },
+    {
+      id: "gal-9",
+      name: "Alliance 09",
+      imageSrc: "https://img.b2bpic.net/free-photo/photo-ground-texture-pattern_58702-15806.jpg",
+      imageAlt: "Photo of ground texture pattern",
+    },
+    {
+      id: "gal-10",
+      name: "Alliance 10",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/shadows-made-by-daylight-city-with-architecture_23-2149451203.jpg",
+      imageAlt: "Shadows made by daylight in the city with architecture",
+    },
+    {
+      id: "gal-11",
+      name: "Alliance 11",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/dark-grunge-with-cutout-showing-perforated-metal_1048-10847.jpg",
+      imageAlt: "Dark grunge with cutout showing perforated metal",
+    },
+  ],
+};
+
+export const TIER_REFERENCE_CONTENT: TierReferenceContent = {
+  title: "Migration tier reference",
+  ariaLabel: "State 778 migration tier reference",
+  items: [
+    {
+      id: "tier-1",
+      name: "Standard Entry",
+      price: "Tier 1",
+      period: "Editable",
+      description: "Placeholder tier for standard migration requirements.",
+      features: [
+        "Requirements to be added",
+        "Editable review checklist",
+        "Availability pending confirmation",
+      ],
+      ctaText: "View alliances",
+      ctaHref: "#gallery",
+      featured: false,
+    },
+    {
+      id: "tier-2",
+      name: "Advanced Entry",
+      price: "Tier 2",
+      period: "Editable",
+      description: "Placeholder tier for advanced migration requirements.",
+      features: [
+        "Requirements to be added",
+        "Editable coordination step",
+        "Power threshold to be confirmed",
+      ],
+      ctaText: "Get in touch",
+      ctaHref: "#contact",
+      featured: true,
+    },
+    {
+      id: "tier-3",
+      name: "Top-Level Entry",
+      price: "Tier 3",
+      period: "Editable",
+      description: "Placeholder tier for top-level migration requirements.",
+      features: [
+        "Requirements to be added",
+        "Editable alliance review",
+        "Migration slot status editable",
+      ],
+      ctaText: "Ask State 778",
+      ctaHref: "#contact",
+      featured: false,
+    },
+  ],
+};
+
+export const MIGRATION_CENTER_HEADER: MigrationCenterHeaderContent = {
+  title: "Migration Intelligence Center",
+  subtitle:
+    "Estimate your S1–S2 migration tier using the exact power formula, check boundary proximity, and send your State 778 application.",
+};
+
+export const METRICS_OVERVIEW_CONTENT: MetricsOverviewContent = {
+  title: "Historical snapshot overview",
+  ariaLabel: "PROTOCOL 778 historical ranking snapshot figures",
+  items: [
+    { id: "metric-1", value: 11, label: "Alliances listed" },
+    { id: "metric-2", value: 14957261495, label: "Top alliance power" },
+  ],
+};
+
+export const CONTACT_CARD_CONTENT: ContactCardContent = {
+  title: "Start your next move",
+  description:
+    "Ready to explore State 778? Start your move with PROTOCOL 778. Share your target alliance and migration questions.",
+  ghostWord: "Contact",
+  labels: {
+    firstName: "Commander name",
+    lastName: "Target alliance",
+    email: "Email",
+    message: "Message",
+  },
+  submitText: "Send inquiry",
+  successText: "Thank you. Your inquiry for PROTOCOL 778 has been received.",
+  sendingText: "Sending...",
+  errorText: "Message not sent. Please try again.",
 };
 
 export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
@@ -140,7 +580,8 @@ export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
         "Multiple alliance cultures in one state",
         "Editable community highlights ready to publish",
       ],
-      imageSrc: "https://img.b2bpic.net/free-photo/data-security-professional-work-monitoring-analysis_23-2151966680.jpg",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/data-security-professional-work-monitoring-analysis_23-2151966680.jpg",
       imageAlt: "futuristic dark sci fi briefing room",
       featured: true,
     },
@@ -155,7 +596,8 @@ export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
         "Clear alliance selection path",
         "No inflated claims or unverified records",
       ],
-      imageSrc: "https://img.b2bpic.net/free-photo/expert-engineer-designs-complex-circuit-board-connections-generated-by-ai_188544-24553.jpg",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/expert-engineer-designs-complex-circuit-board-connections-generated-by-ai_188544-24553.jpg",
       imageAlt: "sci fi tactical strategy map",
       featured: false,
     },
@@ -170,7 +612,8 @@ export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
         "Structured recruitment intake flow",
         "Updated as real State 778 milestones arrive",
       ],
-      imageSrc: "https://img.b2bpic.net/free-photo/escalator-floating-garden-observatory-building_1203-2262.jpg",
+      imageSrc:
+        "https://img.b2bpic.net/free-photo/escalator-floating-garden-observatory-building_1203-2262.jpg",
       imageAlt: "futuristic steel architecture corridor",
       featured: false,
     },
@@ -625,10 +1068,19 @@ export const CONVERSION_JOURNEY_STEPS: JourneyStep[] = [
 
 export const DEFAULT_PROTOCOL_CONTENT: ProtocolContentData = {
   sectionVisibility: SECTION_VISIBILITY,
+  siteSettings: SITE_SETTINGS,
+  hero: HERO_CONTENT,
+  statement: STATEMENT_CONTENT,
+  planSteps: PLAN_STEPS_CONTENT,
+  journeySteps: CONVERSION_JOURNEY_STEPS,
   communityShowcase: COMMUNITY_SHOWCASE,
+  alliancesGallery: ALLIANCES_GALLERY_CONTENT,
+  tierReference: TIER_REFERENCE_CONTENT,
+  migrationCenter: MIGRATION_CENTER_HEADER,
   playerStories: PLAYER_STORIES,
+  metricsOverview: METRICS_OVERVIEW_CONTENT,
   faqCategories: FAQ_CATEGORIES,
   faqItems: FAQ_ITEMS,
   allianceContacts: ALLIANCE_CONTACTS,
-  journeySteps: CONVERSION_JOURNEY_STEPS,
+  contactCard: CONTACT_CARD_CONTENT,
 };
