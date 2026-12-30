@@ -79,3 +79,23 @@ export function getPlayerInitials(nickname: string): string {
   }
   return clean.slice(0, 2).toUpperCase();
 }
+
+export function formatGlobalPower(value?: number): string {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    return "Power TBD";
+  }
+  return Math.round(value).toLocaleString("en-US");
+}
+
+export function formatGlobalPowerCompact(value?: number): string {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    return "TBD";
+  }
+  if (value >= 1_000_000_000) {
+    return `${(value / 1_000_000_000).toFixed(2)}B`;
+  }
+  if (value >= 1_000_000) {
+    return `${(value / 1_000_000).toFixed(1)}M`;
+  }
+  return Math.round(value).toLocaleString("en-US");
+}

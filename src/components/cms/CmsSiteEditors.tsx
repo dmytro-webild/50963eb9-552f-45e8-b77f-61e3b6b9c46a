@@ -33,7 +33,7 @@ const VISIBILITY_META: {
   { key: "playerStories", label: "What Our Players Say", description: "Player testimonials with alliance badges and approval states." },
   { key: "metricsOverview", label: "Historical Snapshot Metrics", description: "Animated odometer figures for alliances and top power." },
   { key: "faqGuide", label: "FAQ & Migration Guide", description: "Categorized interactive migration FAQ accordion." },
-  { key: "recruitmentDirectory", label: "Alliance Recruitment Contacts", description: "Filterable directory linked directly to the application form." },
+  { key: "recruitmentDirectory", label: "Alliances & Global Power", description: "Filterable ranked list of State 778 alliances including global power." },
   { key: "contactCard", label: "Contact Inquiry Card", description: "Closing ghost-word contact form section." },
 ];
 

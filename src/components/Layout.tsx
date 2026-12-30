@@ -16,7 +16,7 @@ export default function Layout() {
     ...(sectionVisibility.alliancesGallery ? [{ name: "Alliances", href: anchor("#gallery") }] : []),
     ...(sectionVisibility.playerStories ? [{ name: "Stories", href: anchor("#stories") }] : []),
     ...(sectionVisibility.faqGuide ? [{ name: "FAQ", href: anchor("#faq") }] : []),
-    ...(sectionVisibility.recruitmentDirectory ? [{ name: "Recruitment", href: anchor("#recruitment") }] : []),
+    ...(sectionVisibility.recruitmentDirectory ? [{ name: "Alliance Power", href: anchor("#recruitment") }] : []),
   ];
 
   const footerColumns = [
@@ -40,7 +40,7 @@ export default function Layout() {
     {
       title: "Recruitment",
       links: [
-        ...(sectionVisibility.recruitmentDirectory ? [{ text: "Alliance Contacts", href: anchor("#recruitment") }] : []),
+        ...(sectionVisibility.recruitmentDirectory ? [{ text: "Alliances & Power", href: anchor("#recruitment") }] : []),
         ...(sectionVisibility.migrationCenter ? [{ text: "Apply Now", href: anchor("#migration-application") }] : []),
         ...(sectionVisibility.contactCard ? [{ text: "Contact", href: anchor("#contact") }] : []),
       ],
