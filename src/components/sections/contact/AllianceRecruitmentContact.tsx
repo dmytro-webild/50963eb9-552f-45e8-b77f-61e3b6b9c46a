@@ -31,8 +31,8 @@ const STATUS_STYLE: Record<RecruitmentStatus, string> = {
 
 const AllianceRecruitmentContact = ({
   eyebrow = "Central Recruitment Contact",
-  title = "Reach Your Target Alliance",
-  subtitle = "Connect directly with configured State 778 recruitment contacts or select an alliance to pre-fill your migration application below.",
+  title = "Find Your Alliance in 778",
+  subtitle = "Browse our active alliance profiles, match your timezone and event tempo, or select a roster below to pre-fill your migration application.",
   contacts,
   ariaLabel,
   className,
@@ -260,7 +260,7 @@ const AllianceRecruitmentContact = ({
         )}
 
         <p className="border-t border-foreground/10 pt-5 text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
-          Candidate record matching and duplicate prevention run through your connected recruitment database once configured. Use the general inquiry form below for state-wide questions.
+          Select an alliance above to pre-fill your migration application, or connect with alliance coordinators through our Discord intake once your tier is calculated. Moving with a group? Use the general inquiry form below so leadership can align seats together.
         </p>
       </div>
     </section>

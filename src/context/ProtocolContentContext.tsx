@@ -25,7 +25,7 @@ import {
   type ImportInspection,
 } from "@/context/useProtocolContent";
 
-const STORAGE_KEY = "protocol778:content:v2";
+const STORAGE_KEY = "protocol778:content:v3";
 const SNAPSHOTS_KEY = "protocol778:snapshots:v1";
 const META_KEY = "protocol778:content-meta:v1";
 const MAX_HISTORY = 40;

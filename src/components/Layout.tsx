@@ -11,9 +11,9 @@ export default function Layout() {
 
   const navItems = [
     ...(sectionVisibility.hero ? [{ name: "Home", href: anchor("#home") }] : []),
+    ...(sectionVisibility.migrationCenter ? [{ name: "Calculator", href: anchor("#migration-center") }] : []),
     ...(sectionVisibility.communityShowcase ? [{ name: "Community", href: anchor("#community") }] : []),
     ...(sectionVisibility.alliancesGallery ? [{ name: "Alliances", href: anchor("#gallery") }] : []),
-    ...(sectionVisibility.migrationCenter ? [{ name: "Calculator", href: anchor("#migration-center") }] : []),
     ...(sectionVisibility.playerStories ? [{ name: "Stories", href: anchor("#stories") }] : []),
     ...(sectionVisibility.faqGuide ? [{ name: "FAQ", href: anchor("#faq") }] : []),
     ...(sectionVisibility.recruitmentDirectory ? [{ name: "Recruitment", href: anchor("#recruitment") }] : []),
