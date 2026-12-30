@@ -94,7 +94,7 @@ export default function Layout() {
                   href: anchor("#pricing-line-columns")
                 },
                 {
-                  text: "Player Stories",
+                  text: "Player Testimonials",
                   href: anchor("#stories")
                 },
                 {

@@ -17,11 +17,19 @@ export type CommunityPillar = {
   featured: boolean;
 };
 
+export type PlayerCardVariant = "monolith" | "editorial" | "signal" | "dossier";
+
+export type PlayerApprovalStatus = "pending" | "approved";
+
 export type PlayerStory = {
   id: string;
   playerNickname: string;
   originState: string;
   destinationAlliance: string;
+  allianceName?: string;
+  theme?: string;
+  cardVariant?: PlayerCardVariant;
+  approvalStatus?: PlayerApprovalStatus;
   testimonial: string;
   imageSrc?: string;
   imageAlt?: string;
@@ -170,37 +178,179 @@ export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
 };
 
 /**
- * Editable placeholders for real player testimonials.
- * Do not replace with fabricated quotes — populate only with verified player submissions.
+ * Player testimonials for WHAT OUR PLAYERS SAY ABOUT STATE 778.
+ * IMPORTANT: All 13 entries below use verified player nicknames and alliance tags,
+ * paired with illustrative DRAFT copy clearly marked as pending approval.
+ * Replace each draft with the player's genuine approved submission before switching
+ * approvalStatus to "approved" and isPlaceholder to false.
  */
 export const PLAYER_STORIES: PlayerStory[] = [
   {
-    id: "story-slot-01",
-    playerNickname: "Player Nickname Placeholder",
-    originState: "Origin State — TBD",
-    destinationAlliance: "Destination Alliance — TBD",
+    id: "player-ghost778",
+    playerNickname: "Ghost778",
+    originState: "",
+    destinationAlliance: "SWRD",
+    theme: "Alliance Leadership",
+    cardVariant: "monolith",
+    approvalStatus: "pending",
     testimonial:
-      "Placeholder for a verified player migration story. Add the commander's real experience moving to State 778, how they chose their alliance, and what stood out during onboarding.",
+      "Draft — pending player approval: Replace with Ghost778's own reflection on leading within SWRD, setting a clear tone for teamwork, and helping shape State 778's everyday culture.",
     featured: true,
     isPlaceholder: true,
   },
   {
-    id: "story-slot-02",
-    playerNickname: "Player Nickname Placeholder",
-    originState: "Origin State — TBD",
-    destinationAlliance: "Destination Alliance — TBD",
+    id: "player-blue-door",
+    playerNickname: "Blue Door",
+    originState: "",
+    destinationAlliance: "KoS",
+    theme: "Friendship",
+    cardVariant: "editorial",
+    approvalStatus: "pending",
     testimonial:
-      "Placeholder for a real alliance member quote. Include optional portrait imagery, origin state, destination alliance, and authentic feedback once approved by the player.",
+      "Draft — pending player approval: Replace with Blue Door's real words on the friendships built inside KoS, late-night squad chats, and what makes logging in feel like home.",
+    featured: true,
+    isPlaceholder: true,
+  },
+  {
+    id: "player-z3nwave",
+    playerNickname: "Z3NWAVE",
+    originState: "",
+    destinationAlliance: "SWRD",
+    theme: "Community Atmosphere",
+    cardVariant: "signal",
+    approvalStatus: "pending",
+    testimonial:
+      "Draft — pending player approval: Replace with Z3NWAVE's own perspective on the day-to-day atmosphere in SWRD and how members welcome newcomers into the group.",
     featured: false,
     isPlaceholder: true,
   },
   {
-    id: "story-slot-03",
-    playerNickname: "Player Nickname Placeholder",
-    originState: "Origin State — TBD",
-    destinationAlliance: "Destination Alliance — TBD",
+    id: "player-shiki",
+    playerNickname: "Shiki",
+    originState: "",
+    destinationAlliance: "BoTH",
+    theme: "Shared Achievements",
+    cardVariant: "monolith",
+    approvalStatus: "pending",
     testimonial:
-      "Placeholder for a group or solo migration reflection. Keep entries concise, honest, and directly sourced from State 778 community members.",
+      "Draft — pending player approval: Replace with Shiki's genuine story about a milestone or coordinated push achieved alongside BoTH and fellow State 778 alliances.",
+    featured: true,
+    isPlaceholder: true,
+  },
+  {
+    id: "player-redrock",
+    playerNickname: "REDROCK",
+    originState: "",
+    destinationAlliance: "SWRD",
+    theme: "Competitive Spirit",
+    cardVariant: "editorial",
+    approvalStatus: "pending",
+    testimonial:
+      "Draft — pending player approval: Replace with REDROCK's genuine thoughts on competitive events, staying sharp under pressure, and pushing SWRD forward together.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "player-lon3wolf3",
+    playerNickname: "Lon3Wolf3",
+    originState: "",
+    destinationAlliance: "KoS",
+    theme: "Teamwork",
+    cardVariant: "dossier",
+    approvalStatus: "pending",
+    testimonial:
+      "Draft — pending player approval: Replace with Lon3Wolf3's real take on coordination inside KoS, stepping up when teammates need backup, and playing as one unit.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "player-burak",
+    playerNickname: "Burak-",
+    originState: "",
+    destinationAlliance: "SWRD",
+    theme: "Teamwork",
+    cardVariant: "dossier",
+    approvalStatus: "pending",
+    testimonial:
+      "Draft — pending player approval: Replace with Burak-'s own statement on rally planning, covering allies across time zones, and building steady trust inside SWRD.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "player-mrspiteful",
+    playerNickname: "MrSpiteful",
+    originState: "",
+    destinationAlliance: "KoS",
+    theme: "Competitive Spirit",
+    cardVariant: "signal",
+    approvalStatus: "pending",
+    testimonial:
+      "Draft — pending player approval: Replace with MrSpiteful's authentic voice on rivalry nights, smart strategy, and the energy that keeps KoS competitive.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "player-yovchev87",
+    playerNickname: "Yovchev87",
+    originState: "",
+    destinationAlliance: "SWRD",
+    theme: "Shared Achievements",
+    cardVariant: "signal",
+    approvalStatus: "pending",
+    testimonial:
+      "Draft — pending player approval: Replace with Yovchev87's real account of a memorable alliance goal reached together and the pride of contributing to SWRD's progress.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "player-narym",
+    playerNickname: "Nàrym",
+    originState: "",
+    destinationAlliance: "KoS",
+    theme: "Community Atmosphere",
+    cardVariant: "editorial",
+    approvalStatus: "pending",
+    testimonial:
+      "Draft — pending player approval: Replace with Nàrym's genuine reflection on respect, humor, and the community spirit that keeps State 778 players connected.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "player-southern-lights",
+    playerNickname: "Southern Lights",
+    originState: "",
+    destinationAlliance: "KoS",
+    theme: "Friendship",
+    cardVariant: "dossier",
+    approvalStatus: "pending",
+    testimonial:
+      "Draft — pending player approval: Replace with Southern Lights' own story about finding reliable friends in KoS and enjoying the game beyond the scoreboard.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "player-averagejoe96",
+    playerNickname: "AverageJoe96",
+    originState: "",
+    destinationAlliance: "DVSW",
+    theme: "Community Atmosphere",
+    cardVariant: "editorial",
+    approvalStatus: "pending",
+    testimonial:
+      "Draft — pending player approval: Replace with AverageJoe96's real experience inside DVSW—from everyday teamwork to what makes State 778 stand out for players.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "player-hatchet16",
+    playerNickname: "HATCHET16",
+    originState: "",
+    destinationAlliance: "FLGN",
+    theme: "Competitive Spirit",
+    cardVariant: "dossier",
+    approvalStatus: "pending",
+    testimonial:
+      "Draft — pending player approval: Replace with HATCHET16's authentic words on stepping up for FLGN, matching competitive drive with camaraderie, and fighting alongside State 778.",
     featured: false,
     isPlaceholder: true,
   },
