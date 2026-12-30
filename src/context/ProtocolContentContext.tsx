@@ -10,7 +10,7 @@ import {
 } from "@/data/protocolContent";
 import { ProtocolContentContext } from "@/context/useProtocolContent";
 
-const STORAGE_KEY = "protocol778:content:v1";
+const STORAGE_KEY = "protocol778:content:v2";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

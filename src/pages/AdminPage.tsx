@@ -1,10 +1,13 @@
-import { useRef, useState, type ChangeEvent } from "react";
-import { Link } from "react-router-dom";
+import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   BookOpen,
+  CheckCircle2,
+  Clock,
   Download,
   Eye,
+  ImagePlus,
   Info,
   MessageSquareQuote,
   Plus,
@@ -18,11 +21,15 @@ import {
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useProtocolContent } from "@/context/useProtocolContent";
+import { PlayerAvatar } from "@/components/sections/testimonials/AllianceEmblem";
+import { readPortraitFile } from "@/utils/portraitUpload";
 import type {
   AllianceContact,
   CommunityPillar,
   FaqCategoryId,
   FaqItem,
+  PlayerApprovalStatus,
+  PlayerCardVariant,
   PlayerStory,
   RecruitmentStatus,
   SectionVisibility,
@@ -35,7 +42,7 @@ type AdminTab = "visibility" | "community" | "stories" | "faq" | "recruitment";
 const TABS: { id: AdminTab; label: string; icon: typeof Eye }[] = [
   { id: "visibility", label: "Visibility", icon: Eye },
   { id: "community", label: "Community", icon: Users },
-  { id: "stories", label: "Player Stories", icon: MessageSquareQuote },
+  { id: "stories", label: "Testimonials", icon: MessageSquareQuote },
   { id: "faq", label: "FAQ Guide", icon: BookOpen },
   { id: "recruitment", label: "Recruitment", icon: Radio },
 ];
@@ -53,8 +60,8 @@ const VISIBILITY_ITEMS: { key: keyof SectionVisibility; label: string; descripti
   },
   {
     key: "playerStories",
-    label: "Player Stories",
-    description: "Real migration testimonials and editable placeholder slots.",
+    label: "What Our Players Say",
+    description: "Player testimonials with alliance emblems, portraits, and draft approval badges.",
   },
   {
     key: "faqGuide",
@@ -67,6 +74,24 @@ const VISIBILITY_ITEMS: { key: keyof SectionVisibility; label: string; descripti
     description: "Filterable alliance contact cards linked to the application form.",
   },
 ];
+
+const THEME_OPTIONS = [
+  "Alliance Leadership",
+  "Community Atmosphere",
+  "Competitive Spirit",
+  "Friendship",
+  "Shared Achievements",
+  "Teamwork",
+];
+
+const CARD_VARIANT_OPTIONS: { value: PlayerCardVariant; label: string }[] = [
+  { value: "monolith", label: "Monolith Feature (Wide)" },
+  { value: "editorial", label: "Editorial Quote" },
+  { value: "signal", label: "Signal Telemetry" },
+  { value: "dossier", label: "Metallic Dossier" },
+];
+
+const VALID_TABS: AdminTab[] = ["visibility", "community", "stories", "faq", "recruitment"];
 
 const STATUS_OPTIONS: RecruitmentStatus[] = ["Open", "Selective", "Pending"];
 
@@ -95,9 +120,39 @@ export default function AdminPage() {
     resetContent,
   } = useProtocolContent();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("visibility");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawTab = searchParams.get("tab") as AdminTab | null;
+  const activeTab: AdminTab = rawTab && VALID_TABS.includes(rawTab) ? rawTab : "visibility";
+  const setActiveTab = (tab: AdminTab) => {
+    setSearchParams({ tab }, { replace: true });
+  };
+  const [storyFilter, setStoryFilter] = useState<string>("All");
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const storyAlliances = useMemo(() => {
+    const codes = new Set<string>();
+    for (const s of content.playerStories) {
+      codes.add(s.destinationAlliance.trim() || "778");
+    }
+    return ["All", ...Array.from(codes)];
+  }, [content.playerStories]);
+
+  const effectiveStoryFilter = storyAlliances.includes(storyFilter) ? storyFilter : "All";
+  const filteredStories = useMemo(() => {
+    if (effectiveStoryFilter === "All") return content.playerStories;
+    return content.playerStories.filter(
+      (s) => (s.destinationAlliance.trim() || "778") === effectiveStoryFilter,
+    );
+  }, [content.playerStories, effectiveStoryFilter]);
+
+  const pendingStoriesCount = useMemo(
+    () =>
+      content.playerStories.filter(
+        (s) => s.approvalStatus === "pending" || (s.approvalStatus !== "approved" && s.isPlaceholder),
+      ).length,
+    [content.playerStories],
+  );
 
   const flashNotice = (kind: "ok" | "err", text: string) => {
     setNotice({ kind, text });
@@ -153,18 +208,40 @@ export default function AdminPage() {
       id: makeId("story"),
       playerNickname: "",
       originState: "",
-      destinationAlliance: "",
+      destinationAlliance: effectiveStoryFilter === "All" ? "" : effectiveStoryFilter,
+      theme: "Community Atmosphere",
+      cardVariant: "editorial",
+      approvalStatus: "pending",
       testimonial: "",
       featured: false,
       isPlaceholder: true,
     };
-    setPlayerStories([...content.playerStories, next]);
+    setPlayerStories([next, ...content.playerStories]);
   };
 
   const updateStory = (id: string, patch: Partial<PlayerStory>) => {
     setPlayerStories(
       content.playerStories.map((story) => (story.id === id ? { ...story, ...patch } : story)),
     );
+  };
+
+  const handleStoryPortraitUpload = async (
+    story: PlayerStory,
+    event: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await readPortraitFile(file);
+      updateStory(story.id, {
+        imageSrc: dataUrl,
+        imageAlt: story.imageAlt || `${story.playerNickname || "Player"} portrait`,
+      });
+      flashNotice("ok", `Updated portrait for ${story.playerNickname || "player"}.`);
+    } catch (error) {
+      flashNotice("err", error instanceof Error ? error.message : "Could not load portrait image.");
+    }
   };
 
   const removeStory = (id: string) => {
@@ -510,139 +587,306 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Player Stories panel */}
+        {/* Player Testimonials panel */}
         {activeTab === "stories" && (
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[length:var(--text-small)] text-muted-foreground">
-                {content.playerStories.length} story slot{content.playerStories.length === 1 ? "" : "s"} configured. Mark real submissions by turning off &ldquo;Placeholder&rdquo;.
-              </p>
+              <div className="flex flex-col gap-1">
+                <p className="text-[length:var(--text-small)] text-muted-foreground">
+                  {content.playerStories.length} testimonial{content.playerStories.length === 1 ? "" : "s"} total ·{" "}
+                  <span className="text-foreground">{pendingStoriesCount} pending approval</span> ·{" "}
+                  <span className="text-accent">{content.playerStories.length - pendingStoriesCount} approved</span>
+                </p>
+                <p className="text-[0.78rem] text-muted-foreground">
+                  Replace draft text with verified quotes and upload player portraits before marking an entry Approved.
+                </p>
+              </div>
               <button type="button" onClick={addStory} className="btn-primary min-h-[44px] px-4">
                 <Plus className="size-4 shrink-0" aria-hidden="true" />
-                <span>Add Story</span>
+                <span>Add Testimonial</span>
               </button>
             </div>
 
-            {content.playerStories.length === 0 ? (
+            {storyAlliances.length > 2 && (
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Filter testimonials by alliance">
+                {storyAlliances.map((code) => {
+                  const active = effectiveStoryFilter === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setStoryFilter(code)}
+                      className={cn(
+                        "min-h-[40px] rounded-[var(--radius)] border px-3.5 text-[0.75rem] uppercase tracking-[0.05em] transition-colors",
+                        active
+                          ? "border-accent bg-accent font-bold text-accent-foreground"
+                          : "border-foreground/15 bg-muted/30 text-muted-foreground hover:border-accent/50 hover:text-foreground",
+                      )}
+                    >
+                      {code}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {filteredStories.length === 0 ? (
               <div className="rounded-[var(--radius-card)] border border-dashed border-foreground/25 bg-muted/20 p-8 text-center text-[length:var(--text-small)] text-muted-foreground">
-                No player stories configured yet. Click &ldquo;Add Story&rdquo; to create one.
+                No testimonials match this filter. Click &ldquo;Add Testimonial&rdquo; to create one.
               </div>
             ) : (
               <div className="flex flex-col gap-4">
-                {content.playerStories.map((story) => (
-                  <div
-                    key={story.id}
-                    className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          aria-pressed={story.featured}
-                          onClick={() => updateStory(story.id, { featured: !story.featured })}
-                          className={cn(
-                            "inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
-                            story.featured
-                              ? "border-accent bg-accent text-accent-foreground"
-                              : "border-foreground/20 text-muted-foreground",
-                          )}
-                        >
-                          <Star className="size-3.5" aria-hidden="true" />
-                          <span>{story.featured ? "Featured" : "Feature"}</span>
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={story.isPlaceholder}
-                          onClick={() => updateStory(story.id, { isPlaceholder: !story.isPlaceholder })}
-                          className={cn(
-                            "min-h-[44px] rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
-                            story.isPlaceholder
-                              ? "border-foreground/25 bg-background text-muted-foreground"
-                              : "border-accent/50 bg-accent/15 text-accent",
-                          )}
-                        >
-                          {story.isPlaceholder ? "Placeholder" : "Live Story"}
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeStory(story.id)}
-                        aria-label={`Remove story ${story.playerNickname || story.id}`}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border border-destructive/40 px-3 text-[0.75rem] uppercase tracking-[0.05em] text-foreground transition-colors hover:bg-destructive/20"
-                      >
-                        <Trash2 className="size-3.5" aria-hidden="true" />
-                        <span>Remove</span>
-                      </button>
-                    </div>
+                {filteredStories.map((story) => {
+                  const approvalStatus: PlayerApprovalStatus =
+                    story.approvalStatus === "approved" || (!story.approvalStatus && !story.isPlaceholder)
+                      ? "approved"
+                      : "pending";
+                  const isPending = approvalStatus === "pending";
 
-                    <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-                      <div className="flex flex-col gap-1.5">
-                        <label htmlFor={`story-nick-${story.id}`} className={LABEL_CLASS}>Player Nickname</label>
-                        <input
-                          id={`story-nick-${story.id}`}
-                          type="text"
-                          value={story.playerNickname}
-                          onChange={(e) => updateStory(story.id, { playerNickname: e.target.value })}
-                          className={FIELD_CLASS}
-                        />
+                  return (
+                    <div
+                      key={story.id}
+                      className={cn(
+                        "flex flex-col gap-4 rounded-[var(--radius-card)] border p-5",
+                        isPending
+                          ? "border-foreground/15 bg-muted/30"
+                          : "border-accent/40 bg-muted/40",
+                      )}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            aria-pressed={story.featured}
+                            onClick={() => updateStory(story.id, { featured: !story.featured })}
+                            className={cn(
+                              "inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
+                              story.featured
+                                ? "border-accent bg-accent text-accent-foreground"
+                                : "border-foreground/20 text-muted-foreground",
+                            )}
+                          >
+                            <Star className="size-3.5" aria-hidden="true" />
+                            <span>{story.featured ? "Featured" : "Feature"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={!isPending}
+                            onClick={() => {
+                              const nextStatus: PlayerApprovalStatus = isPending ? "approved" : "pending";
+                              updateStory(story.id, {
+                                approvalStatus: nextStatus,
+                                isPlaceholder: nextStatus === "pending",
+                              });
+                            }}
+                            className={cn(
+                              "inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
+                              isPending
+                                ? "border-foreground/25 bg-background text-muted-foreground"
+                                : "border-accent/50 bg-accent/15 text-accent",
+                            )}
+                          >
+                            {isPending ? (
+                              <Clock className="size-3.5" aria-hidden="true" />
+                            ) : (
+                              <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                            )}
+                            <span>{isPending ? "Draft · Pending Approval" : "Approved Quote"}</span>
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeStory(story.id)}
+                          aria-label={`Remove story ${story.playerNickname || story.id}`}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border border-destructive/40 px-3 text-[0.75rem] uppercase tracking-[0.05em] text-foreground transition-colors hover:bg-destructive/20"
+                        >
+                          <Trash2 className="size-3.5" aria-hidden="true" />
+                          <span>Remove</span>
+                        </button>
                       </div>
-                      <div className="flex flex-col gap-1.5">
-                        <label htmlFor={`story-origin-${story.id}`} className={LABEL_CLASS}>Origin State</label>
-                        <input
-                          id={`story-origin-${story.id}`}
-                          type="text"
-                          value={story.originState}
-                          onChange={(e) => updateStory(story.id, { originState: e.target.value })}
-                          className={FIELD_CLASS}
+
+                      {/* Portrait preview & upload */}
+                      <div className="flex flex-wrap items-center gap-4 rounded-[var(--radius)] border border-foreground/10 bg-background/50 p-3.5">
+                        <PlayerAvatar
+                          nickname={story.playerNickname || "Player"}
+                          allianceCode={story.destinationAlliance || "778"}
+                          imageSrc={story.imageSrc}
+                          imageAlt={story.imageAlt}
+                          size="lg"
                         />
+                        <div className="flex min-w-0 flex-1 flex-col gap-2">
+                          <span className={LABEL_CLASS}>Player Portrait</span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius)] border border-accent/50 bg-accent/10 px-3 text-[0.72rem] font-bold uppercase tracking-[0.06em] text-accent transition-colors hover:bg-accent hover:text-accent-foreground">
+                              <ImagePlus className="size-3.5 shrink-0" aria-hidden="true" />
+                              <span>Upload Portrait</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(event) => void handleStoryPortraitUpload(story, event)}
+                                className="hidden"
+                              />
+                            </label>
+                            {story.imageSrc && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateStory(story.id, { imageSrc: undefined, imageAlt: undefined })
+                                }
+                                className="inline-flex min-h-[40px] items-center rounded-[var(--radius)] border border-foreground/20 px-3 text-[0.72rem] uppercase tracking-[0.05em] text-muted-foreground hover:text-foreground"
+                              >
+                                Remove Photo
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex flex-col gap-1.5">
-                        <label htmlFor={`story-alliance-${story.id}`} className={LABEL_CLASS}>Destination Alliance</label>
-                        <input
-                          id={`story-alliance-${story.id}`}
-                          type="text"
-                          value={story.destinationAlliance}
-                          onChange={(e) => updateStory(story.id, { destinationAlliance: e.target.value })}
-                          className={FIELD_CLASS}
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1.5 md:col-span-3">
-                        <label htmlFor={`story-text-${story.id}`} className={LABEL_CLASS}>Testimonial</label>
-                        <textarea
-                          id={`story-text-${story.id}`}
-                          value={story.testimonial}
-                          onChange={(e) => updateStory(story.id, { testimonial: e.target.value })}
-                          className={TEXTAREA_CLASS}
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1.5 md:col-span-2">
-                        <label htmlFor={`story-img-${story.id}`} className={LABEL_CLASS}>Optional Player Image URL</label>
-                        <input
-                          id={`story-img-${story.id}`}
-                          type="text"
-                          value={story.imageSrc ?? ""}
-                          onChange={(e) =>
-                            updateStory(story.id, { imageSrc: e.target.value || undefined })
-                          }
-                          placeholder="Leave empty for default avatar icon"
-                          className={FIELD_CLASS}
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        <label htmlFor={`story-alt-${story.id}`} className={LABEL_CLASS}>Image Alt Text</label>
-                        <input
-                          id={`story-alt-${story.id}`}
-                          type="text"
-                          value={story.imageAlt ?? ""}
-                          onChange={(e) =>
-                            updateStory(story.id, { imageAlt: e.target.value || undefined })
-                          }
-                          className={FIELD_CLASS}
-                        />
+
+                      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+                        <div className="flex flex-col gap-1.5">
+                          <label htmlFor={`story-nick-${story.id}`} className={LABEL_CLASS}>
+                            Player Nickname
+                          </label>
+                          <input
+                            id={`story-nick-${story.id}`}
+                            type="text"
+                            value={story.playerNickname}
+                            onChange={(e) => updateStory(story.id, { playerNickname: e.target.value })}
+                            className={FIELD_CLASS}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label htmlFor={`story-alliance-${story.id}`} className={LABEL_CLASS}>
+                            Alliance Code
+                          </label>
+                          <input
+                            id={`story-alliance-${story.id}`}
+                            type="text"
+                            value={story.destinationAlliance}
+                            onChange={(e) =>
+                              updateStory(story.id, { destinationAlliance: e.target.value })
+                            }
+                            className={FIELD_CLASS}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label htmlFor={`story-alliance-name-${story.id}`} className={LABEL_CLASS}>
+                            Full Alliance Name (Optional)
+                          </label>
+                          <input
+                            id={`story-alliance-name-${story.id}`}
+                            type="text"
+                            placeholder={story.destinationAlliance || "Optional full name"}
+                            value={story.allianceName ?? ""}
+                            onChange={(e) =>
+                              updateStory(story.id, { allianceName: e.target.value || undefined })
+                            }
+                            className={FIELD_CLASS}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label htmlFor={`story-theme-${story.id}`} className={LABEL_CLASS}>
+                            Topic / Theme
+                          </label>
+                          <select
+                            id={`story-theme-${story.id}`}
+                            value={story.theme ?? ""}
+                            onChange={(e) =>
+                              updateStory(story.id, { theme: e.target.value || undefined })
+                            }
+                            className={FIELD_CLASS}
+                          >
+                            <option value="">General Community</option>
+                            {THEME_OPTIONS.map((option) => (
+                              <option key={option} value={option}>
+                                {option}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label htmlFor={`story-variant-${story.id}`} className={LABEL_CLASS}>
+                            Card Layout Style
+                          </label>
+                          <select
+                            id={`story-variant-${story.id}`}
+                            value={story.cardVariant ?? "editorial"}
+                            onChange={(e) =>
+                              updateStory(story.id, {
+                                cardVariant: e.target.value as PlayerCardVariant,
+                              })
+                            }
+                            className={FIELD_CLASS}
+                          >
+                            {CARD_VARIANT_OPTIONS.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label htmlFor={`story-origin-${story.id}`} className={LABEL_CLASS}>
+                            Origin State (Optional)
+                          </label>
+                          <input
+                            id={`story-origin-${story.id}`}
+                            type="text"
+                            placeholder="Leave blank if current resident"
+                            value={story.originState}
+                            onChange={(e) => updateStory(story.id, { originState: e.target.value })}
+                            className={FIELD_CLASS}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5 md:col-span-3">
+                          <label htmlFor={`story-text-${story.id}`} className={LABEL_CLASS}>
+                            Testimonial Text
+                          </label>
+                          <textarea
+                            id={`story-text-${story.id}`}
+                            value={story.testimonial}
+                            onChange={(e) => updateStory(story.id, { testimonial: e.target.value })}
+                            className={TEXTAREA_CLASS}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5 md:col-span-2">
+                          <label htmlFor={`story-img-${story.id}`} className={LABEL_CLASS}>
+                            Portrait Image URL (Optional)
+                          </label>
+                          <input
+                            id={`story-img-${story.id}`}
+                            type="text"
+                            value={story.imageSrc?.startsWith("data:") ? "" : (story.imageSrc ?? "")}
+                            onChange={(e) =>
+                              updateStory(story.id, { imageSrc: e.target.value || undefined })
+                            }
+                            placeholder={
+                              story.imageSrc?.startsWith("data:")
+                                ? "Uploaded portrait stored locally — paste a URL to replace"
+                                : "Or paste an image URL"
+                            }
+                            className={FIELD_CLASS}
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label htmlFor={`story-alt-${story.id}`} className={LABEL_CLASS}>
+                            Image Alt Text
+                          </label>
+                          <input
+                            id={`story-alt-${story.id}`}
+                            type="text"
+                            value={story.imageAlt ?? ""}
+                            onChange={(e) =>
+                              updateStory(story.id, { imageAlt: e.target.value || undefined })
+                            }
+                            className={FIELD_CLASS}
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
