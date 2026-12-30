@@ -117,8 +117,8 @@ export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
   subtitle:
     "More than a state number. State 778 is organized around shared coordination, open communication, and alliances working toward long-term progress in Last Z: Survival.",
   imageLead: {
-    imageSrc: "photo://futuristic sci fi orbital command center panoramic dark navy ice blue lighting",
-    imageAlt: "Cinematic futuristic command center representing State 778 coordination",
+    imageSrc: "https://img.b2bpic.net/free-photo/space-travel-collage-design_23-2150163789.jpg",
+    imageAlt: "futuristic sci fi orbital command center",
   },
   pillars: [
     {
@@ -132,8 +132,8 @@ export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
         "Multiple alliance cultures in one state",
         "Editable community highlights ready to publish",
       ],
-      imageSrc: "photo://futuristic dark sci fi briefing room holographic table moody blue lighting",
-      imageAlt: "Dark futuristic briefing room for alliance coordination",
+      imageSrc: "https://img.b2bpic.net/free-photo/data-security-professional-work-monitoring-analysis_23-2151966680.jpg",
+      imageAlt: "futuristic dark sci fi briefing room",
       featured: true,
     },
     {
@@ -147,8 +147,8 @@ export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
         "Clear alliance selection path",
         "No inflated claims or unverified records",
       ],
-      imageSrc: "photo://sci fi tactical strategy map dark room glowing ice blue lines",
-      imageAlt: "Tactical strategy display illuminated in cool blue light",
+      imageSrc: "https://img.b2bpic.net/free-photo/expert-engineer-designs-complex-circuit-board-connections-generated-by-ai_188544-24553.jpg",
+      imageAlt: "sci fi tactical strategy map",
       featured: false,
     },
     {
@@ -162,8 +162,8 @@ export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
         "Structured recruitment intake flow",
         "Updated as real State 778 milestones arrive",
       ],
-      imageSrc: "photo://futuristic steel architecture corridor dark navy atmospheric light beams",
-      imageAlt: "Futuristic steel corridor with atmospheric blue lighting",
+      imageSrc: "https://img.b2bpic.net/free-photo/escalator-floating-garden-observatory-building_1203-2262.jpg",
+      imageAlt: "futuristic steel architecture corridor",
       featured: false,
     },
   ] satisfies CommunityPillar[],
