@@ -1,8 +1,11 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import NavbarYellowTileMedia from "@/components/navbars/NavbarYellowTileMedia";
 import FooterColumnLines from "@/components/sections/footer/FooterColumnLines";
 
 export default function Layout() {
+  const { pathname } = useLocation();
+  const anchor = (hash: string) => (pathname === "/" ? hash : `/${hash}`);
+
   return (
     <div className="relative isolate min-h-svh flex flex-col bg-background text-foreground" data-button="outline" data-card="rule" data-pattern="rails">
       <header data-webild-section="Header">
@@ -11,36 +14,36 @@ export default function Layout() {
           navItems={[
             {
               name: "Home",
-              href: "#home"
+              href: anchor("#home")
             },
             {
-              name: "State 778",
-              href: "#statement-highlight-quote-1"
-            },
-            {
-              name: "Migration",
-              href: "#services"
+              name: "Community",
+              href: anchor("#community")
             },
             {
               name: "Alliances",
-              href: "#gallery"
-            },
-            {
-              name: "Tiers",
-              href: "#pricing-line-columns"
+              href: anchor("#gallery")
             },
             {
               name: "Calculator",
-              href: "#migration-center"
+              href: anchor("#migration-center")
             },
             {
-              name: "Contact",
-              href: "#contact"
+              name: "Stories",
+              href: anchor("#stories")
+            },
+            {
+              name: "FAQ",
+              href: anchor("#faq")
+            },
+            {
+              name: "Recruitment",
+              href: anchor("#recruitment")
             }
           ]}
           cta={{
             text: "Find Your Alliance »",
-            href: "#gallery"
+            href: anchor("#gallery")
           }}
           socials={[
             {
@@ -67,36 +70,36 @@ export default function Layout() {
               links: [
                 {
                   text: "Home",
-                  href: "#home"
+                  href: anchor("#home")
                 },
                 {
-                  text: "Discover State 778",
-                  href: "#statement-highlight-quote-1"
+                  text: "Community",
+                  href: anchor("#community")
                 },
                 {
                   text: "Alliances",
-                  href: "#gallery"
+                  href: anchor("#gallery")
                 },
                 {
                   text: "Migration Center",
-                  href: "#migration-center"
+                  href: anchor("#migration-center")
                 }
               ]
             },
             {
-              title: "Socials",
+              title: "Guides",
               links: [
                 {
-                  text: "GitHub",
-                  href: "#"
+                  text: "Tier Reference",
+                  href: anchor("#pricing-line-columns")
                 },
                 {
-                  text: "Twitter",
-                  href: "#"
+                  text: "Player Stories",
+                  href: anchor("#stories")
                 },
                 {
-                  text: "Community",
-                  href: "#"
+                  text: "FAQ & Guide",
+                  href: anchor("#faq")
                 }
               ]
             },
@@ -104,23 +107,27 @@ export default function Layout() {
               title: "Recruitment",
               links: [
                 {
-                  text: "Tier Reference",
-                  href: "#pricing-line-columns"
+                  text: "Alliance Contacts",
+                  href: anchor("#recruitment")
                 },
                 {
-                  text: "Snapshot Overview",
-                  href: "#metrics-odometer-columns"
+                  text: "Apply Now",
+                  href: anchor("#migration-application")
                 },
                 {
                   text: "Contact",
-                  href: "#contact"
+                  href: anchor("#contact")
+                },
+                {
+                  text: "Content Manager",
+                  href: "/admin"
                 }
               ]
             }
           ]}
           credit={{
             text: "© 2026 PROTOCOL 778. State 778 community hub for Last Z: Survival. Not affiliated with the game developer.",
-            href: "#home"
+            href: anchor("#home")
           }}
           legalLinks={[
             {

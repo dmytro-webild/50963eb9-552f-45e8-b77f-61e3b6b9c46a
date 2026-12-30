@@ -1,13 +1,30 @@
 import HeroStatsTakeoverMedia from "@/components/sections/hero/HeroStatsTakeoverMedia";
 import StatementHighlightQuote from "@/components/sections/statement/StatementHighlightQuote";
 import FeaturesRideAlongRows from "@/components/sections/features/FeaturesRideAlongRows";
+import ConversionJourneyStrip from "@/components/sections/cta/ConversionJourneyStrip";
+import CommunityShowcase from "@/components/sections/community/CommunityShowcase";
 import GalleryRadialArc from "@/components/sections/gallery/GalleryRadialArc";
 import PricingLineColumns from "@/components/sections/pricing/PricingLineColumns";
 import MigrationIntelligenceCenter from "@/components/sections/migration/MigrationIntelligenceCenter";
+import PlayerStories from "@/components/sections/testimonials/PlayerStories";
 import MetricsOdometerColumns from "@/components/sections/metrics/MetricsOdometerColumns";
+import FaqMigrationGuide from "@/components/sections/faq/FaqMigrationGuide";
+import AllianceRecruitmentContact from "@/components/sections/contact/AllianceRecruitmentContact";
 import ContactGhostWordCard from "@/components/sections/contact/ContactGhostWordCard";
+import { useProtocolContent } from "@/context/useProtocolContent";
 
 export default function HomePage() {
+  const { content } = useProtocolContent();
+  const {
+    sectionVisibility,
+    communityShowcase,
+    journeySteps,
+    playerStories,
+    faqCategories,
+    faqItems,
+    allianceContacts,
+  } = content;
+
   return (
     <>
       <div id="home" data-webild-section="HeroStatsTakeoverMedia" data-webild-section-id="HeroStatsTakeoverMedia-1" data-section="home">
@@ -125,6 +142,24 @@ export default function HomePage() {
         />
       </div>
 
+      {sectionVisibility.conversionJourney && (
+        <div id="journey" data-webild-section="ConversionJourneyStrip" data-webild-section-id="ConversionJourneyStrip-1" data-section="journey">
+          <ConversionJourneyStrip steps={journeySteps} />
+        </div>
+      )}
+
+      {sectionVisibility.communityShowcase && (
+        <div id="community" data-webild-section="CommunityShowcase" data-webild-section-id="CommunityShowcase-1" data-section="community">
+          <CommunityShowcase
+            eyebrow={communityShowcase.eyebrow}
+            title={communityShowcase.title}
+            subtitle={communityShowcase.subtitle}
+            leadMedia={communityShowcase.imageLead}
+            pillars={communityShowcase.pillars}
+          />
+        </div>
+      )}
+
       <div id="gallery" data-webild-section="GalleryRadialArc" data-webild-section-id="GalleryRadialArc-1" data-section="gallery" data-gallery>
         <GalleryRadialArc
           title="Alliances"
@@ -238,6 +273,12 @@ export default function HomePage() {
         <MigrationIntelligenceCenter />
       </div>
 
+      {sectionVisibility.playerStories && (
+        <div id="stories" data-webild-section="PlayerStories" data-webild-section-id="PlayerStories-1" data-section="stories">
+          <PlayerStories stories={playerStories} />
+        </div>
+      )}
+
       <div id="metrics-odometer-columns" data-webild-section="MetricsOdometerColumns" data-webild-section-id="MetricsOdometerColumns-1" data-section="metrics-odometer-columns">
         <MetricsOdometerColumns
           title="Historical snapshot overview"
@@ -254,6 +295,18 @@ export default function HomePage() {
           ariaLabel="PROTOCOL 778 historical ranking snapshot figures"
         />
       </div>
+
+      {sectionVisibility.faqGuide && (
+        <div id="faq" data-webild-section="FaqMigrationGuide" data-webild-section-id="FaqMigrationGuide-1" data-section="faq">
+          <FaqMigrationGuide categories={faqCategories} items={faqItems} />
+        </div>
+      )}
+
+      {sectionVisibility.recruitmentDirectory && (
+        <div id="recruitment" data-webild-section="AllianceRecruitmentContact" data-webild-section-id="AllianceRecruitmentContact-1" data-section="recruitment">
+          <AllianceRecruitmentContact contacts={allianceContacts} />
+        </div>
+      )}
 
       <div id="contact" data-webild-section="ContactGhostWordCard" data-webild-section-id="ContactGhostWordCard-1" data-section="contact">
         <ContactGhostWordCard

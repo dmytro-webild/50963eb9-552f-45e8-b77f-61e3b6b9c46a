@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AlertTriangle, Check, ChevronDown, ChevronRight, Info, RotateCcw, Shield } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
@@ -171,6 +171,31 @@ const MigrationIntelligenceCenter = ({
     setAppTargetAlliance("");
     setAppNotes("");
   });
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === "#migration-application") {
+        setMobileTab("application");
+        requestAnimationFrame(() => {
+          applicationRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        });
+      }
+    };
+    const onSelectAlliance = (event: Event) => {
+      const custom = event as CustomEvent<{ alliance?: string }>;
+      if (custom.detail?.alliance) {
+        setAppTargetAlliance(custom.detail.alliance);
+      }
+      setMobileTab("application");
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    window.addEventListener("protocol778:select-alliance", onSelectAlliance);
+    return () => {
+      window.removeEventListener("hashchange", syncHash);
+      window.removeEventListener("protocol778:select-alliance", onSelectAlliance);
+    };
+  }, [reduce]);
 
   const updateField = <K extends keyof CalculatorValues>(key: K, value: CalculatorValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -803,6 +828,7 @@ const MigrationIntelligenceCenter = ({
         </div>
 
         {/* Step 02: Migration Application Form */}
+        <div id="migration-application" className="scroll-mt-24">
         <div
           ref={applicationRef}
           id={`${id}-panel-app`}
@@ -1013,6 +1039,7 @@ const MigrationIntelligenceCenter = ({
               </div>
             </form>
           </motion.div>
+        </div>
         </div>
       </div>
     </section>
