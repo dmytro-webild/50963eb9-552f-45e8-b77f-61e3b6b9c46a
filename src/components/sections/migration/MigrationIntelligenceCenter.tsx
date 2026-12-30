@@ -431,13 +431,24 @@ const MigrationIntelligenceCenter = ({
     <section
       aria-label={ariaLabel ?? title}
       data-surface="deep"
-      className={cn("relative overflow-x-clip bg-deep py-[var(--section-space)] text-deep-foreground", className)}
+      className={cn(
+        "relative isolate overflow-x-clip border-y border-accent/25 bg-deep py-[var(--section-space)] text-deep-foreground",
+        className,
+      )}
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(60%_100%_at_50%_0%,color-mix(in_srgb,var(--accent)_16%,transparent)_0%,transparent_72%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-accent to-transparent opacity-80"
+      />
       <div className="mx-auto w-[var(--container)]">
-        <div className="mx-auto flex max-w-[44rem] flex-col items-center gap-4 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-4 py-1.5 text-[length:var(--text-small)] uppercase tracking-[0.06em] text-accent">
+        <div className="mx-auto flex max-w-[48rem] flex-col items-center gap-4 text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-accent/55 bg-accent/15 px-4 py-1.5 text-[length:var(--text-small)] font-bold uppercase tracking-[0.08em] text-accent">
             <Shield className="size-3.5 shrink-0" aria-hidden="true" />
-            <p className="leading-none">S1–S2 Tier Estimator &amp; Application</p>
+            <p className="leading-none">State 778 · First Migration Estimator</p>
           </div>
           <MaskedLineReveal
             tag="h2"
@@ -446,10 +457,31 @@ const MigrationIntelligenceCenter = ({
             duration={0.6}
             stagger={0.04}
             ease={[0.16, 1, 0.3, 1]}
-            className="text-balance text-[length:var(--text-h1)] leading-[1.1] [overflow-wrap:anywhere]"
+            className="text-balance text-[length:var(--text-h1)] leading-[1.06] [overflow-wrap:anywhere]"
           />
-          <p className="max-w-[36rem] text-pretty text-[length:var(--text-body)] leading-[1.5] text-muted-foreground">{subtitle}</p>
+          <p className="max-w-[38rem] text-pretty text-[length:var(--text-body)] leading-[1.55] text-muted-foreground">{subtitle}</p>
         </div>
+
+        <ul className="mx-auto mt-7 grid max-w-[54rem] grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+          <li className="flex flex-col items-center justify-center rounded-[var(--radius)] border border-foreground/15 bg-muted/50 px-4 py-3 text-center">
+            <span className="font-[family-name:var(--font-heading)] text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">
+              10 · 15 · 20 · 50 Passes
+            </span>
+            <span className="mt-0.5 text-[0.78rem] text-muted-foreground">Instant S1–S2 bracket estimate</span>
+          </li>
+          <li className="flex flex-col items-center justify-center rounded-[var(--radius)] border border-foreground/15 bg-muted/50 px-4 py-3 text-center">
+            <span className="font-[family-name:var(--font-heading)] text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">
+              ±5M Boundary Alert
+            </span>
+            <span className="mt-0.5 text-[0.78rem] text-muted-foreground">Check risk before spending passes</span>
+          </li>
+          <li className="flex flex-col items-center justify-center rounded-[var(--radius)] border border-foreground/15 bg-muted/50 px-4 py-3 text-center">
+            <span className="font-[family-name:var(--font-heading)] text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">
+              Direct First-Wave Intake
+            </span>
+            <span className="mt-0.5 text-[0.78rem] text-muted-foreground">Score attaches straight to application</span>
+          </li>
+        </ul>
 
         {/* Mobile / tablet tab switcher */}
         <div className="mt-8 grid grid-cols-2 gap-2 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/60 p-1.5 lg:hidden" role="tablist" aria-label="Migration center views">

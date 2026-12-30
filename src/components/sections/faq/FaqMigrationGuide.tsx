@@ -23,7 +23,7 @@ type FaqMigrationGuideProps = {
 const FaqMigrationGuide = ({
   eyebrow = "FAQ & Migration Guide",
   title = "Clear Answers Before You Move",
-  subtitle = "Browse common migration topics organized by stage. Editable placeholders mark areas where official State 778 rules or confirmed game dates can be added.",
+  subtitle = "Straight answers on pass brackets, boundary risks, state NAP culture, and how State 778 reviews first-wave solo migrants and full squads.",
   categories,
   items,
   ariaLabel,

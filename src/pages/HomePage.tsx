@@ -90,6 +90,31 @@ export default function HomePage() {
         </div>
       )}
 
+      {sectionVisibility.migrationCenter && (
+        <div
+          id="migration-center"
+          data-webild-section="MigrationIntelligenceCenter"
+          data-webild-section-id="MigrationIntelligenceCenter-1"
+          data-section="migration-center"
+        >
+          <MigrationIntelligenceCenter
+            title={migrationCenter.title}
+            subtitle={migrationCenter.subtitle}
+          />
+        </div>
+      )}
+
+      {sectionVisibility.conversionJourney && (
+        <div
+          id="journey"
+          data-webild-section="ConversionJourneyStrip"
+          data-webild-section-id="ConversionJourneyStrip-1"
+          data-section="journey"
+        >
+          <ConversionJourneyStrip steps={journeySteps} />
+        </div>
+      )}
+
       {sectionVisibility.statement && (
         <div
           id="statement-highlight-quote-1"
@@ -124,17 +149,6 @@ export default function HomePage() {
             items={planStepItems}
             viewText={planSteps.viewText}
           />
-        </div>
-      )}
-
-      {sectionVisibility.conversionJourney && (
-        <div
-          id="journey"
-          data-webild-section="ConversionJourneyStrip"
-          data-webild-section-id="ConversionJourneyStrip-1"
-          data-section="journey"
-        >
-          <ConversionJourneyStrip steps={journeySteps} />
         </div>
       )}
 
@@ -192,20 +206,6 @@ export default function HomePage() {
               },
               featured: item.featured,
             }))}
-          />
-        </div>
-      )}
-
-      {sectionVisibility.migrationCenter && (
-        <div
-          id="migration-center"
-          data-webild-section="MigrationIntelligenceCenter"
-          data-webild-section-id="MigrationIntelligenceCenter-1"
-          data-section="migration-center"
-        >
-          <MigrationIntelligenceCenter
-            title={migrationCenter.title}
-            subtitle={migrationCenter.subtitle}
           />
         </div>
       )}
