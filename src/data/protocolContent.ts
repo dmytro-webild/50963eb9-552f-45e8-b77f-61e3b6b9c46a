@@ -349,12 +349,12 @@ export const PLAN_STEPS_CONTENT: PlanStepsSectionContent = {
       id: "plan-1",
       title: "Check Your Pass Tier",
       description:
-        "Run your Building, Tech, Hero, and Mod Vehicle power through our S1–S2 estimator before burning resources or upgrading near a bracket edge.",
+        "Estimate your S1–S2 migration score and pass bracket before burning resources or upgrading near a bracket edge.",
       meta: "Step 01",
       href: "#migration-center",
       imageSrc:
         "https://img.b2bpic.net/free-photo/modern-command-center-with-data-visualization_23-2152001139.jpg",
-      imageAlt: "Modern command center with data visualization",
+      imageAlt: "Modern command center displaying tactical data",
     },
     {
       id: "plan-2",
@@ -365,8 +365,7 @@ export const PLAN_STEPS_CONTENT: PlanStepsSectionContent = {
       href: "#gallery",
       imageSrc:
         "https://img.b2bpic.net/free-photo/army-officers-managing-air-traffic-control-using-radar-surveillance-software-tablet-close-up_482257-134620.jpg",
-      imageAlt:
-        "Army officers managing air traffic control using radar surveillance software on tablet close up of",
+      imageAlt: "Coordinators reviewing radar tracking on a tablet",
     },
     {
       id: "plan-3",
@@ -377,7 +376,7 @@ export const PLAN_STEPS_CONTENT: PlanStepsSectionContent = {
       href: "#pricing-line-columns",
       imageSrc:
         "https://img.b2bpic.net/free-photo/3d-shapes-glowing-with-bright-holographic-colors_23-2151037171.jpg",
-      imageAlt: "3d shapes glowing with bright holographic colors",
+      imageAlt: "Glowing geometric shapes representing migration tiers",
     },
     {
       id: "plan-4",
@@ -388,18 +387,18 @@ export const PLAN_STEPS_CONTENT: PlanStepsSectionContent = {
       href: "#recruitment",
       imageSrc:
         "https://img.b2bpic.net/free-photo/empty-dark-room-modern-futuristic-sci-fi-background-3d-illustration_35913-2392.jpg",
-      imageAlt: "Empty dark room, Modern Futuristic Sci Fi Background. 3D illustration",
+      imageAlt: "Dark tactical command corridor",
     },
     {
       id: "plan-5",
       title: "Reserve Your Slot",
       description:
-        "Submit your calculator snapshot so State 778 leadership can approve solo players or coordinate full squad moves on Discord.",
+        "Send a quick application so State 778 leadership can coordinate solo players or full squad moves on Discord.",
       meta: "Step 05",
       href: "#migration-application",
       imageSrc:
         "https://img.b2bpic.net/free-photo/high-tech-ar-headset-surrounded-by-bright-blue-neon-colors_23-2151255147.jpg",
-      imageAlt: "High-tech ar headset surrounded by bright blue neon colors",
+      imageAlt: "High-tech headset lit by blue neon light",
     },
   ],
 };
@@ -409,75 +408,75 @@ export const ALLIANCES_GALLERY_CONTENT: AlliancesGalleryContent = {
   items: [
     {
       id: "gal-1",
-      name: "Alliance 01",
+      name: "SWRD",
       imageSrc: "https://img.b2bpic.net/free-photo/cybersecurity-concept-illustration_23-2151883546.jpg",
-      imageAlt: "Cybersecurity concept illustration",
+      imageAlt: "SWRD alliance artwork featuring a dark glowing digital shield and network",
     },
     {
       id: "gal-2",
-      name: "Alliance 02",
+      name: "KoS",
       imageSrc: "https://img.b2bpic.net/free-photo/intricate-3d-cross-with-bright-lights_23-2151004868.jpg",
-      imageAlt: "Intricate 3d cross with bright lights",
+      imageAlt: "KoS alliance artwork featuring an illuminated metallic cross emblem",
     },
     {
       id: "gal-3",
-      name: "Alliance 03",
+      name: "BoTH",
       imageSrc:
         "https://img.b2bpic.net/free-photo/abstract-metallic-textures-perforated-metal-background_1048-6358.jpg",
-      imageAlt: "Abstract metallic textures on a perforated metal background",
+      imageAlt: "BoTH alliance artwork showing dark brushed and perforated steel armor plating",
     },
     {
       id: "gal-4",
-      name: "Alliance 04",
+      name: "DVSW",
       imageSrc:
         "https://img.b2bpic.net/free-photo/3d-cracked-grunge-metal-background-with-cogs-gears_1048-11667.jpg",
-      imageAlt: "3D cracked grunge metal background with cogs and gears",
+      imageAlt: "DVSW alliance artwork showing weathered industrial metal gears and machinery",
     },
     {
       id: "gal-5",
-      name: "Alliance 05",
+      name: "FLGN",
       imageSrc:
         "https://img.b2bpic.net/free-photo/inside-view-pipe-tube-pipeline-construction_342744-362.jpg",
-      imageAlt: "Inside view of pipe tube on a pipeline construction",
+      imageAlt: "FLGN alliance artwork looking down a reinforced steel tunnel corridor",
     },
     {
       id: "gal-6",
-      name: "Alliance 06",
+      name: "State 778 · Armored Shield",
       imageSrc: "https://img.b2bpic.net/free-photo/rounded-metallic-shape-background_1048-1913.jpg",
-      imageAlt: "Rounded metallic shape background",
+      imageAlt: "Curved dark steel surface representing State 778's state-wide NAP protection",
     },
     {
       id: "gal-7",
-      name: "Alliance 07",
+      name: "State 778 · Grid Formation",
       imageSrc: "https://img.b2bpic.net/free-photo/metallic-background-with-squared-shapes_1048-1931.jpg",
-      imageAlt: "Metallic background with squared shapes",
+      imageAlt: "Layered geometric metal panels representing coordinated State 778 defense",
     },
     {
       id: "gal-8",
-      name: "Alliance 08",
+      name: "State 778 · Rally Staging",
       imageSrc:
         "https://img.b2bpic.net/free-photo/roundel-parking-garage-hamburg-germany_181624-42134.jpg",
-      imageAlt: "roundel in a parking garage in Hamburg, Germany",
+      imageAlt: "Spiral concrete ramp echoing organized State 778 rally staging nights",
     },
     {
       id: "gal-9",
-      name: "Alliance 09",
+      name: "State 778 · Frontier Zone",
       imageSrc: "https://img.b2bpic.net/free-photo/photo-ground-texture-pattern_58702-15806.jpg",
-      imageAlt: "Photo of ground texture pattern",
+      imageAlt: "Rugged ground texture representing contested battlefield territory around State 778",
     },
     {
       id: "gal-10",
-      name: "Alliance 10",
+      name: "State 778 · Capitol District",
       imageSrc:
         "https://img.b2bpic.net/free-photo/shadows-made-by-daylight-city-with-architecture_23-2149451203.jpg",
-      imageAlt: "Shadows made by daylight in the city with architecture",
+      imageAlt: "High-contrast concrete architecture representing State 778's central Capitol district",
     },
     {
       id: "gal-11",
-      name: "Alliance 11",
+      name: "State 778 · Open Roster Slot",
       imageSrc:
         "https://img.b2bpic.net/free-photo/dark-grunge-with-cutout-showing-perforated-metal_1048-10847.jpg",
-      imageAlt: "Dark grunge with cutout showing perforated metal",
+      imageAlt: "Dark perforated steel frame marking an additional State 778 alliance roster slot",
     },
   ],
 };
@@ -556,15 +555,15 @@ export const TIER_REFERENCE_CONTENT: TierReferenceContent = {
 export const MIGRATION_CENTER_HEADER: MigrationCenterHeaderContent = {
   title: "Migration Tier Calculator",
   subtitle:
-    "Know your exact pass bracket before the window opens. Enter your Building, Tech, Hero, and Mod Vehicle power to estimate your S1–S2 Migration Score, flag ±5M boundary risks, and send your State 778 profile in one step.",
+    "Enter your account stats below to estimate your S1–S2 migration score and pass bracket before the window opens.",
 };
 
 export const METRICS_OVERVIEW_CONTENT: MetricsOverviewContent = {
-  title: "State 778 snapshot",
-  ariaLabel: "PROTOCOL 778 state ranking snapshot figures",
+  title: "State 778 at a glance",
+  ariaLabel: "PROTOCOL 778 state ranking figures",
   items: [
-    { id: "metric-1", value: 11, label: "Alliances in State 778 snapshot" },
-    { id: "metric-2", value: 14957261495, label: "Top alliance power in snapshot" },
+    { id: "metric-1", value: 11, label: "Active alliances in State 778" },
+    { id: "metric-2", value: 14957261495, label: "Top alliance power" },
   ],
 };
 
@@ -636,7 +635,7 @@ export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
       highlights: [
         "Balanced room for F2P grinders, mid-spenders, and leads",
         "Dedicated onboarding so new migrants never feel stranded",
-        "Direct path from tier calculator to alliance placement",
+        "Simple alliance matching based on your timezone and goals",
       ],
       imageSrc:
         "https://img.b2bpic.net/free-photo/escalator-floating-garden-observatory-building_1203-2262.jpg",
@@ -648,10 +647,7 @@ export const COMMUNITY_SHOWCASE: CommunityShowcaseContent = {
 
 /**
  * Player testimonials for WHAT OUR PLAYERS SAY ABOUT STATE 778.
- * IMPORTANT: All 13 entries below use verified player nicknames and alliance tags,
- * paired with illustrative DRAFT copy clearly marked as pending approval.
- * Replace each draft with the player's genuine approved submission before switching
- * approvalStatus to "approved" and isPlaceholder to false.
+ * Manage or add entries via /admin?tab=stories.
  */
 export const PLAYER_STORIES: PlayerStory[] = [
   {
@@ -834,7 +830,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: "migration-tiers",
     label: "Migration Tiers",
-    summary: "How the S1–S2 empirical formula calculates your score and ±5M boundary risk.",
+    summary: "How migration scores and pass brackets work.",
   },
   {
     id: "migration-passes",
@@ -873,7 +869,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "migration-basics",
     question: "When does the first migration window open?",
     answer:
-      "Exact transfer days are always set inside Last Z: Survival when the in-game Migration Event timer appears. Apply early using the calculator above so your alliance slot and pass count are already lined up before the countdown hits zero.",
+      "Exact transfer days are always set inside Last Z: Survival when the in-game Migration Event timer appears. Check in early so your alliance slot and pass count are already lined up before the countdown hits zero.",
     featured: false,
     isPlaceholder: false,
   },
@@ -882,7 +878,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "migration-tiers",
     question: "How accurate is the Migration Tier Calculator?",
     answer:
-      "It runs the empirical S1–S2 formula used by experienced Last Z players: (Building + Tech) × 0.06 + Hero × 1.2 + Mod Vehicle × 1.1 − 45, plus T10 (+16M) and Destroyer EX (+43M). Treat it as your smart planning baseline and always double-check the official in-game migration screen.",
+      "The calculator provides an estimated S1–S2 migration score based on your account stats and unlocks. Treat it as a planning baseline and always double-check the official in-game migration screen before spending passes.",
     featured: true,
     isPlaceholder: false,
   },
@@ -900,7 +896,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "migration-passes",
     question: "Are the 10 / 15 / 20 / 50 pass tiers guaranteed?",
     answer:
-      "Those counts map directly to the empirical S1–S2 bracket breakdown (Regular / Intermediate / Advanced / Elite). Final pass costs are strictly controlled by Last Z: Survival once the live transfer screen unlocks, so keep a small buffer whenever possible.",
+      "Those counts reflect the standard S1–S2 brackets (Regular, Intermediate, Advanced, and Elite). Final pass costs are strictly controlled by Last Z: Survival once the live transfer screen unlocks, so keep a small buffer whenever possible.",
     featured: false,
     isPlaceholder: false,
   },
@@ -954,7 +950,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "applications",
     question: "What should I have ready before applying?",
     answer:
-      "Run the Migration Tier Calculator first with your accurate Building, Tech, Hero, and Mod Vehicle numbers in millions. Your score, pass bracket, origin state, and Discord handle attach automatically so coordinators can review you without back-and-forth screenshots right away.",
+      "Have your current power numbers, origin state, timezone, and Discord handle ready so coordinators can match you with an alliance without unnecessary back-and-forth.",
     featured: false,
     isPlaceholder: false,
   },

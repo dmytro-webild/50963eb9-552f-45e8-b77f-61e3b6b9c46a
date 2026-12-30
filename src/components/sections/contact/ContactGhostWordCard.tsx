@@ -120,8 +120,13 @@ const ContactGhostWordCard = ({
               <NickhoRollLabel text={form.sending ? sendingText : form.failed ? errorText : submitText} />
             </button>
             {form.sent && (
-              <p role="status" className="text-[length:var(--text-small)] leading-[1.4]">
+              <p role="status" className="text-[length:var(--text-small)] leading-[1.4] text-accent">
                 {successText}
+              </p>
+            )}
+            {form.failed && (
+              <p role="alert" className="text-[length:var(--text-small)] leading-[1.4] text-destructive">
+                {form.error || errorText}
               </p>
             )}
           </div>

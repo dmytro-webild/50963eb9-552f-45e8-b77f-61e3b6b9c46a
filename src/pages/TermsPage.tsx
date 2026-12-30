@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, FileText, Info } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { TERMS_VERSION } from "@/utils/migrationLog";
 
 export default function TermsPage() {
@@ -25,56 +25,49 @@ export default function TermsPage() {
         <header className="flex flex-col gap-3 border-b border-foreground/15 pb-6">
           <div className="inline-flex items-center gap-2 text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">
             <FileText className="size-4 shrink-0" aria-hidden="true" />
-            <span>PROTOCOL 778 Legal Draft</span>
+            <span>PROTOCOL 778</span>
           </div>
           <h1 className="text-[clamp(2.25rem,1.6rem+2.5vw,3.5rem)] leading-[1.05]">
             Terms and Conditions
           </h1>
           <p className="max-w-[56ch] text-[length:var(--text-body)] leading-[1.55] text-muted-foreground">
-            Draft terms governing use of the PROTOCOL 778 community migration estimator and State 778 recruitment intake.
+            Terms governing use of the PROTOCOL 778 community website, migration tools, and State 778 coordination services.
           </p>
         </header>
 
-        <div className="flex items-start gap-3 rounded-[var(--radius-card)] border border-accent/35 bg-accent/8 px-4 py-3 text-[length:var(--text-small)] leading-[1.5] text-foreground/90">
-          <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-          <p>
-            This document is a starter draft for the community hub. Site administrators should review and customize these terms before publishing final recruitment policies.
-          </p>
-        </div>
-
         <div className="flex flex-col gap-7 text-[length:var(--text-body)] leading-[1.65] text-foreground/85">
           <section className="flex flex-col gap-2">
-            <h2 className="text-[length:var(--text-h3)] text-foreground">1. Purpose of This Tool</h2>
+            <h2 className="text-[length:var(--text-h3)] text-foreground">1. Purpose of This Site</h2>
             <p>
-              PROTOCOL 778 is a player-run community hub for Last Z: Survival. The Migration Tier Calculator and intake forms exist strictly to assist prospective migrants and State 778 coordinators with migration planning and alliance placement. PROTOCOL 778 is not affiliated with or endorsed by the game developer.
+              PROTOCOL 778 is a player-run community hub for Last Z: Survival. The tools and guides published here are provided to help players estimate migration costs and connect with State 778 alliances. PROTOCOL 778 is not affiliated with or endorsed by the game developer.
             </p>
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-[length:var(--text-h3)] text-foreground">2. Empirical Estimates Only</h2>
+            <h2 className="text-[length:var(--text-h3)] text-foreground">2. Estimates Only</h2>
             <p>
-              Any Migration Score, tier classification, or estimated pass requirement shown on this site is an empirical estimate based on community formulas. The official in-game migration calculation is always authoritative.
+              Any migration score, tier label, or pass count displayed on this site is an unofficial estimate for planning purposes. The official in-game migration screen inside Last Z: Survival is always authoritative.
             </p>
           </section>
 
           <section className="flex flex-col gap-2">
             <h2 className="text-[length:var(--text-h3)] text-foreground">3. Accuracy of Submitted Details</h2>
             <p>
-              When submitting account statistics, origin state, in-game nickname, or Discord username, you agree to provide accurate information for verification. Coordinators may mark entries as needing correction or flagged if details cannot be matched during review.
+              When entering account statistics, origin state, in-game nickname, or Discord username, you agree to provide accurate details. Coordinators may disregard or flag entries that cannot be matched during review.
             </p>
           </section>
 
           <section className="flex flex-col gap-2">
-            <h2 className="text-[length:var(--text-h3)] text-foreground">4. Consent &amp; Record Retention</h2>
+            <h2 className="text-[length:var(--text-h3)] text-foreground">4. Data Retention, Assessment &amp; Recruitment Use</h2>
             <p>
-              By accepting the consent checkbox prior to calculation, you consent to PROTOCOL 778 storing your submitted statistics, contact handles, consent timestamp, and policy version identifiers for migration assessment and recruitment review. You may request removal of your information by contacting State 778 coordinators.
+              By checking the agreement box and submitting any tool or form on this website—including the Migration Tier Calculator—you acknowledge and consent that PROTOCOL 778 may store and review your submitted account statistics, origin state, calculated migration score, contact handles, acceptance timestamp, and policy version records. This information may be used by State 778 coordinators for migration assessment, alliance planning, and recruitment follow-up (including outreach regarding open spots in State 778 alliances via Discord). You may request review or removal of your submitted information at any time through the Contact section or official alliance channels.
             </p>
           </section>
 
           <section className="flex flex-col gap-2">
             <h2 className="text-[length:var(--text-h3)] text-foreground">5. Updates</h2>
             <p>
-              These terms may be revised periodically. Each calculator submission records the active Terms and Conditions version (currently <span className="font-bold text-foreground">v{TERMS_VERSION}</span>) accepted at the time of submission.
+              These terms may be revised periodically. Each submission records the active Terms and Conditions version (currently <span className="font-bold text-foreground">v{TERMS_VERSION}</span>) accepted at the time of submission.
             </p>
           </section>
         </div>
