@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  ClipboardCheck,
   Download,
   ExternalLink,
   HardDrive,
@@ -92,6 +93,10 @@ export function CmsOverview({
             <button type="button" onClick={onQuickExport} className="btn-secondary min-h-[42px] px-4 text-[0.78rem]">
               <Download className="size-4 shrink-0" aria-hidden="true" />
               <span>Export JSON</span>
+            </button>
+            <button type="button" onClick={() => onNavigate("verification")} className="btn-secondary min-h-[42px] px-4 text-[0.78rem]">
+              <ClipboardCheck className="size-4 shrink-0" aria-hidden="true" />
+              <span>Verification Log</span>
             </button>
             <Link to="/" className="btn-secondary min-h-[42px] px-4 text-[0.78rem]">
               <ExternalLink className="size-4 shrink-0" aria-hidden="true" />

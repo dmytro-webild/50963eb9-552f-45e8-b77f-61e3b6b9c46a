@@ -80,6 +80,7 @@ function mergeStoredContent(raw: unknown, base: ProtocolContentData = DEFAULT_PR
     discordHref: asString(siteRaw.discordHref, base.siteSettings.discordHref),
     youtubeHref: asString(siteRaw.youtubeHref, base.siteSettings.youtubeHref),
     footerCredit: asString(siteRaw.footerCredit, base.siteSettings.footerCredit),
+    termsHref: asString(siteRaw.termsHref, base.siteSettings.termsHref),
     privacyHref: asString(siteRaw.privacyHref, base.siteSettings.privacyHref),
   };
 

@@ -7,6 +7,7 @@ import {
   BookOpen,
   Calculator,
   CheckCircle2,
+  ClipboardCheck,
   Compass,
   Download,
   EyeOff,
@@ -32,7 +33,13 @@ import {
 import { useProtocolContent } from "@/context/useProtocolContent";
 import { runContentAudit, type CmsTabId } from "@/utils/cmsAudit";
 import { CmsOverview } from "@/components/cms/CmsOverview";
+import { CmsMigrationVerificationLog } from "@/components/cms/CmsMigrationVerificationLog";
 import { CmsMediaLibrary } from "@/components/cms/CmsMediaLibrary";
+import {
+  MIGRATION_LOG_EVENT,
+  MIGRATION_LOG_STORAGE_KEY,
+  loadMigrationLog,
+} from "@/utils/migrationLog";
 import { CmsHistoryAndTransfer } from "@/components/cms/CmsHistoryAndTransfer";
 import { CmsCommandPalette, type CommandItem } from "@/components/cms/CmsCommandPalette";
 import {
@@ -67,6 +74,7 @@ type NavEntry = {
 
 const NAV_ENTRIES: NavEntry[] = [
   { id: "overview", label: "Overview", group: "Studio", icon: LayoutDashboard },
+  { id: "verification", label: "Verification Log", group: "Studio", icon: ClipboardCheck },
   { id: "media", label: "Media Library", group: "Studio", icon: ImageIcon },
   { id: "history", label: "History & Backups", group: "Studio", icon: History },
   { id: "visibility", label: "Visibility", group: "Site & Sections", icon: Layers },
@@ -115,6 +123,26 @@ export default function AdminPage() {
   const [focusItemId, setFocusItemId] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [pendingVerifications, setPendingVerifications] = useState<number>(() =>
+    loadMigrationLog().filter((r) => r.verificationStatus === "pending_review").length,
+  );
+
+  useEffect(() => {
+    const syncPending = () => {
+      setPendingVerifications(
+        loadMigrationLog().filter((r) => r.verificationStatus === "pending_review").length,
+      );
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === MIGRATION_LOG_STORAGE_KEY) syncPending();
+    };
+    window.addEventListener(MIGRATION_LOG_EVENT, syncPending);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(MIGRATION_LOG_EVENT, syncPending);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
 
   const notify = useCallback((kind: "ok" | "err", text: string) => {
     setStatusMessage({ kind, text });
@@ -216,6 +244,7 @@ export default function AdminPage() {
 
   const getBadgeCount = (id: CmsTabId): number | null => {
     if (id === "overview") return audit.issues.filter((i) => i.severity === "blocker").length || null;
+    if (id === "verification") return pendingVerifications || null;
     if (id === "stories") return audit.pendingStories || null;
     if (id === "recruitment") return audit.placeholderContacts || null;
     if (id === "faq") return audit.placeholderFaqs || null;
@@ -235,6 +264,13 @@ export default function AdminPage() {
             onNavigate={navigateTab}
             onQuickExport={handleExport}
             onQuickSnapshot={handleQuickSnapshot}
+          />
+        );
+      case "verification":
+        return (
+          <CmsMigrationVerificationLog
+            onNotify={notify}
+            onCountChange={setPendingVerifications}
           />
         );
       case "visibility":

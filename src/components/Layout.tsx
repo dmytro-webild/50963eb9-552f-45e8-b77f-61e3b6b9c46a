@@ -86,8 +86,18 @@ export default function Layout() {
           }}
           legalLinks={[
             {
+              text: "Terms and Conditions",
+              href:
+                siteSettings.termsHref && siteSettings.termsHref !== "#"
+                  ? siteSettings.termsHref
+                  : "/terms",
+            },
+            {
               text: "Privacy policy",
-              href: siteSettings.privacyHref || "#",
+              href:
+                siteSettings.privacyHref && siteSettings.privacyHref !== "#"
+                  ? siteSettings.privacyHref
+                  : "/privacy",
             },
           ]}
           logoSrc={siteSettings.logoSrc}
