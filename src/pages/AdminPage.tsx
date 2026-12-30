@@ -1,1160 +1,559 @@
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
+  AlertCircle,
   ArrowLeft,
+  BarChart3,
   BookOpen,
+  Calculator,
   CheckCircle2,
-  Clock,
+  Compass,
   Download,
-  Eye,
-  ImagePlus,
-  Info,
+  EyeOff,
+  Globe,
+  HardDrive,
+  History,
+  Image as ImageIcon,
+  Layers,
+  LayoutDashboard,
+  LayoutGrid,
+  ListChecks,
+  Mail,
   MessageSquareQuote,
-  Plus,
+  Quote,
   Radio,
-  RotateCcw,
-  Star,
-  Trash2,
-  Upload,
+  Redo2,
+  Save,
+  Search,
+  Sparkles,
+  Undo2,
   Users,
 } from "lucide-react";
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
 import { useProtocolContent } from "@/context/useProtocolContent";
-import { PlayerAvatar } from "@/components/sections/testimonials/AllianceEmblem";
-import { readPortraitFile } from "@/utils/portraitUpload";
-import type {
-  AllianceContact,
-  CommunityPillar,
-  FaqCategoryId,
-  FaqItem,
-  PlayerApprovalStatus,
-  PlayerCardVariant,
-  PlayerStory,
-  RecruitmentStatus,
-  SectionVisibility,
-} from "@/data/protocolContent";
+import { runContentAudit, type CmsTabId } from "@/utils/cmsAudit";
+import { CmsOverview } from "@/components/cms/CmsOverview";
+import { CmsMediaLibrary } from "@/components/cms/CmsMediaLibrary";
+import { CmsHistoryAndTransfer } from "@/components/cms/CmsHistoryAndTransfer";
+import { CmsCommandPalette, type CommandItem } from "@/components/cms/CmsCommandPalette";
+import {
+  ContactCardEditor,
+  GalleryEditor,
+  HeroEditor,
+  JourneyStepsEditor,
+  MetricsEditor,
+  MigrationHeaderEditor,
+  PlanStepsEditor,
+  SiteSettingsEditor,
+  StatementEditor,
+  TierReferenceEditor,
+  VisibilityEditor,
+} from "@/components/cms/CmsSiteEditors";
+import {
+  CommunityEditor,
+  FaqEditor,
+  RecruitmentEditor,
+  StoriesEditor,
+} from "@/components/cms/CmsCommunityEditors";
+import { cn, formatRelativeTime } from "@/components/cms/cmsStyles";
+import type { SectionVisibility } from "@/data/protocolContent";
 
-const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
+type NavEntry = {
+  id: CmsTabId;
+  label: string;
+  group: "Studio" | "Site & Sections";
+  icon: ComponentType<{ className?: string }>;
+  visibilityKey?: keyof SectionVisibility;
+};
 
-type AdminTab = "visibility" | "community" | "stories" | "faq" | "recruitment";
-
-const TABS: { id: AdminTab; label: string; icon: typeof Eye }[] = [
-  { id: "visibility", label: "Visibility", icon: Eye },
-  { id: "community", label: "Community", icon: Users },
-  { id: "stories", label: "Testimonials", icon: MessageSquareQuote },
-  { id: "faq", label: "FAQ Guide", icon: BookOpen },
-  { id: "recruitment", label: "Recruitment", icon: Radio },
+const NAV_ENTRIES: NavEntry[] = [
+  { id: "overview", label: "Overview", group: "Studio", icon: LayoutDashboard },
+  { id: "media", label: "Media Library", group: "Studio", icon: ImageIcon },
+  { id: "history", label: "History & Backups", group: "Studio", icon: History },
+  { id: "visibility", label: "Visibility", group: "Site & Sections", icon: Layers },
+  { id: "site", label: "Site & Nav", group: "Site & Sections", icon: Globe },
+  { id: "hero", label: "Hero", group: "Site & Sections", icon: Sparkles, visibilityKey: "hero" },
+  { id: "statement", label: "Statement Quote", group: "Site & Sections", icon: Quote, visibilityKey: "statement" },
+  { id: "plan", label: "Plan Steps", group: "Site & Sections", icon: ListChecks, visibilityKey: "planSteps" },
+  { id: "journey", label: "Journey Strip", group: "Site & Sections", icon: Compass, visibilityKey: "conversionJourney" },
+  { id: "community", label: "Community", group: "Site & Sections", icon: Users, visibilityKey: "communityShowcase" },
+  { id: "gallery", label: "Alliances Gallery", group: "Site & Sections", icon: LayoutGrid, visibilityKey: "alliancesGallery" },
+  { id: "tiers", label: "Tier Reference", group: "Site & Sections", icon: Layers, visibilityKey: "tierReference" },
+  { id: "migration", label: "Migration Center", group: "Site & Sections", icon: Calculator, visibilityKey: "migrationCenter" },
+  { id: "stories", label: "Testimonials", group: "Site & Sections", icon: MessageSquareQuote, visibilityKey: "playerStories" },
+  { id: "metrics", label: "Metrics", group: "Site & Sections", icon: BarChart3, visibilityKey: "metricsOverview" },
+  { id: "faq", label: "FAQ Guide", group: "Site & Sections", icon: BookOpen, visibilityKey: "faqGuide" },
+  { id: "recruitment", label: "Recruitment", group: "Site & Sections", icon: Radio, visibilityKey: "recruitmentDirectory" },
+  { id: "contact", label: "Contact Form", group: "Site & Sections", icon: Mail, visibilityKey: "contactCard" },
 ];
 
-const VISIBILITY_ITEMS: { key: keyof SectionVisibility; label: string; description: string }[] = [
-  {
-    key: "conversionJourney",
-    label: "Conversion Journey Strip",
-    description: "5-step navigation strip (Discover → Check → Explore → Select → Apply).",
-  },
-  {
-    key: "communityShowcase",
-    label: "Community Showcase",
-    description: "Panoramic lead visual and 3 community pillars.",
-  },
-  {
-    key: "playerStories",
-    label: "What Our Players Say",
-    description: "Player testimonials with alliance emblems, portraits, and draft approval badges.",
-  },
-  {
-    key: "faqGuide",
-    label: "FAQ & Migration Guide",
-    description: "Categorized interactive accordion for migration questions.",
-  },
-  {
-    key: "recruitmentDirectory",
-    label: "Alliance Recruitment Contacts",
-    description: "Filterable alliance contact cards linked to the application form.",
-  },
-];
+const VALID_TABS = new Set<CmsTabId>(NAV_ENTRIES.map((e) => e.id));
 
-const THEME_OPTIONS = [
-  "Alliance Leadership",
-  "Community Atmosphere",
-  "Competitive Spirit",
-  "Friendship",
-  "Shared Achievements",
-  "Teamwork",
-];
-
-const CARD_VARIANT_OPTIONS: { value: PlayerCardVariant; label: string }[] = [
-  { value: "monolith", label: "Monolith Feature (Wide)" },
-  { value: "editorial", label: "Editorial Quote" },
-  { value: "signal", label: "Signal Telemetry" },
-  { value: "dossier", label: "Metallic Dossier" },
-];
-
-const VALID_TABS: AdminTab[] = ["visibility", "community", "stories", "faq", "recruitment"];
-
-const STATUS_OPTIONS: RecruitmentStatus[] = ["Open", "Selective", "Pending"];
-
-const FIELD_CLASS =
-  "w-full min-w-0 min-h-[44px] rounded-[var(--radius)] border border-foreground/15 bg-background/70 px-3.5 py-2.5 text-[length:var(--text-small)] leading-[1.4] text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors focus:border-accent";
-
-const TEXTAREA_CLASS =
-  "w-full min-w-0 min-h-[96px] rounded-[var(--radius)] border border-foreground/15 bg-background/70 px-3.5 py-2.5 text-[length:var(--text-small)] leading-[1.5] text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors focus:border-accent";
-
-const LABEL_CLASS = "text-[0.72rem] font-bold uppercase tracking-[0.06em] text-muted-foreground";
-
-function makeId(prefix: string): string {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+function normalizeTab(value: string | null): CmsTabId {
+  if (value && VALID_TABS.has(value as CmsTabId)) {
+    return value as CmsTabId;
+  }
+  return "overview";
 }
 
 export default function AdminPage() {
   const {
     content,
     hasLocalOverrides,
-    updateSectionVisibility,
-    updateCommunityShowcase,
-    setPlayerStories,
-    setFaqItems,
-    setAllianceContacts,
-    importContent,
-    resetContent,
+    lastSavedAt,
+    storageError,
+    canUndo,
+    canRedo,
+    undoCount,
+    redoCount,
+    undo,
+    redo,
+    saveSnapshot,
   } = useProtocolContent();
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const rawTab = searchParams.get("tab") as AdminTab | null;
-  const activeTab: AdminTab = rawTab && VALID_TABS.includes(rawTab) ? rawTab : "visibility";
-  const setActiveTab = (tab: AdminTab) => {
-    setSearchParams({ tab }, { replace: true });
-  };
-  const [storyFilter, setStoryFilter] = useState<string>("All");
-  const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const activeTab = normalizeTab(searchParams.get("tab"));
+  const [focusItemId, setFocusItemId] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
-  const storyAlliances = useMemo(() => {
-    const codes = new Set<string>();
-    for (const s of content.playerStories) {
-      codes.add(s.destinationAlliance.trim() || "778");
-    }
-    return ["All", ...Array.from(codes)];
-  }, [content.playerStories]);
+  const notify = useCallback((kind: "ok" | "err", text: string) => {
+    setStatusMessage({ kind, text });
+  }, []);
 
-  const effectiveStoryFilter = storyAlliances.includes(storyFilter) ? storyFilter : "All";
-  const filteredStories = useMemo(() => {
-    if (effectiveStoryFilter === "All") return content.playerStories;
-    return content.playerStories.filter(
-      (s) => (s.destinationAlliance.trim() || "778") === effectiveStoryFilter,
-    );
-  }, [content.playerStories, effectiveStoryFilter]);
+  useEffect(() => {
+    if (!statusMessage) return;
+    const timer = window.setTimeout(() => setStatusMessage(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [statusMessage]);
 
-  const pendingStoriesCount = useMemo(
-    () =>
-      content.playerStories.filter(
-        (s) => s.approvalStatus === "pending" || (s.approvalStatus !== "approved" && s.isPlaceholder),
-      ).length,
-    [content.playerStories],
+  const navigateTab = useCallback(
+    (tab: CmsTabId, itemId?: string) => {
+      setFocusItemId(itemId ?? null);
+      setSearchParams({ tab }, { replace: false });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [setSearchParams],
   );
 
-  const flashNotice = (kind: "ok" | "err", text: string) => {
-    setNotice({ kind, text });
-    window.setTimeout(() => {
-      setNotice((prev) => (prev?.text === text ? null : prev));
-    }, 3500);
-  };
-
-  const handleExport = () => {
+  const handleExport = useCallback(() => {
     const blob = new Blob([JSON.stringify(content, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "protocol-778-content.json";
-    a.click();
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "protocol-778-content.json";
+    anchor.click();
     URL.revokeObjectURL(url);
-    flashNotice("ok", "Exported content snapshot as JSON.");
-  };
+    notify("ok", "Exported full CMS backup (protocol-778-content.json).");
+  }, [content, notify]);
 
-  const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const result = importContent(text);
-      if (result.ok) {
-        flashNotice("ok", "Imported content snapshot into this browser.");
-      } else {
-        flashNotice("err", result.error ?? "Could not import JSON file.");
+  const handleQuickSnapshot = useCallback(() => {
+    const res = saveSnapshot(`Checkpoint ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
+    if (res.ok) {
+      notify("ok", "Saved quick restore snapshot.");
+    } else {
+      notify("err", res.error ?? "Could not save snapshot.");
+    }
+  }, [saveSnapshot, notify]);
+
+  // Global keyboard shortcuts (Ctrl+K, Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y)
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const mod = event.metaKey || event.ctrlKey;
+      if (!mod) return;
+      const key = event.key.toLowerCase();
+
+      if (key === "k") {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+        return;
       }
-    } catch {
-      flashNotice("err", "Could not read the selected file.");
+
+      const target = event.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (isTyping) return;
+
+      if (key === "z" && !event.shiftKey && canUndo) {
+        event.preventDefault();
+        undo();
+        notify("ok", "Undid last change.");
+      } else if (((key === "z" && event.shiftKey) || key === "y") && canRedo) {
+        event.preventDefault();
+        redo();
+        notify("ok", "Redid change.");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [canUndo, canRedo, undo, redo, notify]);
+
+  const audit = useMemo(() => runContentAudit(content), [content]);
+
+  const commands = useMemo<CommandItem[]>(() => {
+    const sectionCommands: CommandItem[] = NAV_ENTRIES.map((entry) => ({
+      id: `nav-${entry.id}`,
+      label: entry.label,
+      group: "Sections",
+      hint: entry.group,
+      onSelect: () => navigateTab(entry.id),
+    }));
+    const actionCommands: CommandItem[] = [
+      { id: "act-snap", label: "Save quick snapshot", group: "Actions", hint: "Local", onSelect: handleQuickSnapshot },
+      { id: "act-export", label: "Export JSON backup", group: "Actions", hint: "Download", onSelect: handleExport },
+      ...(canUndo
+        ? [{ id: "act-undo", label: "Undo last edit", group: "Actions" as const, hint: "Ctrl+Z", onSelect: undo }]
+        : []),
+      ...(canRedo
+        ? [{ id: "act-redo", label: "Redo edit", group: "Actions" as const, hint: "Ctrl+Y", onSelect: redo }]
+        : []),
+    ];
+    return [...actionCommands, ...sectionCommands];
+  }, [navigateTab, handleQuickSnapshot, handleExport, canUndo, canRedo, undo, redo]);
+
+  const getBadgeCount = (id: CmsTabId): number | null => {
+    if (id === "overview") return audit.issues.filter((i) => i.severity === "blocker").length || null;
+    if (id === "stories") return audit.pendingStories || null;
+    if (id === "recruitment") return audit.placeholderContacts || null;
+    if (id === "faq") return audit.placeholderFaqs || null;
+    if (id === "media") return audit.missingAltCount || null;
+    return null;
+  };
+
+  const studioEntries = NAV_ENTRIES.filter((e) => e.group === "Studio");
+  const sectionEntries = NAV_ENTRIES.filter((e) => e.group === "Site & Sections");
+
+  const renderActiveEditor = () => {
+    switch (activeTab) {
+      case "overview":
+        return (
+          <CmsOverview
+            audit={audit}
+            onNavigate={navigateTab}
+            onQuickExport={handleExport}
+            onQuickSnapshot={handleQuickSnapshot}
+          />
+        );
+      case "visibility":
+        return <VisibilityEditor onNotify={notify} />;
+      case "site":
+        return <SiteSettingsEditor onNotify={notify} />;
+      case "hero":
+        return <HeroEditor onNotify={notify} />;
+      case "statement":
+        return <StatementEditor onNotify={notify} />;
+      case "plan":
+        return <PlanStepsEditor onNotify={notify} />;
+      case "journey":
+        return <JourneyStepsEditor onNotify={notify} />;
+      case "community":
+        return <CommunityEditor onNotify={notify} />;
+      case "gallery":
+        return <GalleryEditor onNotify={notify} />;
+      case "tiers":
+        return <TierReferenceEditor onNotify={notify} />;
+      case "migration":
+        return <MigrationHeaderEditor onNotify={notify} />;
+      case "stories":
+        return <StoriesEditor onNotify={notify} focusItemId={focusItemId} />;
+      case "metrics":
+        return <MetricsEditor onNotify={notify} />;
+      case "faq":
+        return <FaqEditor onNotify={notify} focusItemId={focusItemId} />;
+      case "recruitment":
+        return <RecruitmentEditor onNotify={notify} focusItemId={focusItemId} />;
+      case "contact":
+        return <ContactCardEditor onNotify={notify} />;
+      case "media":
+        return <CmsMediaLibrary onNavigate={navigateTab} />;
+      case "history":
+        return <CmsHistoryAndTransfer onNotify={notify} onExportJson={handleExport} />;
+      default:
+        return null;
     }
-  };
-
-  const handleReset = () => {
-    resetContent();
-    flashNotice("ok", "Restored default content configuration.");
-  };
-
-  const updatePillar = (id: string, patch: Partial<CommunityPillar>) => {
-    updateCommunityShowcase({
-      ...content.communityShowcase,
-      pillars: content.communityShowcase.pillars.map((pillar) =>
-        pillar.id === id ? { ...pillar, ...patch } : pillar,
-      ),
-    });
-  };
-
-  const addStory = () => {
-    const next: PlayerStory = {
-      id: makeId("story"),
-      playerNickname: "",
-      originState: "",
-      destinationAlliance: effectiveStoryFilter === "All" ? "" : effectiveStoryFilter,
-      theme: "Community Atmosphere",
-      cardVariant: "editorial",
-      approvalStatus: "pending",
-      testimonial: "",
-      featured: false,
-      isPlaceholder: true,
-    };
-    setPlayerStories([next, ...content.playerStories]);
-  };
-
-  const updateStory = (id: string, patch: Partial<PlayerStory>) => {
-    setPlayerStories(
-      content.playerStories.map((story) => (story.id === id ? { ...story, ...patch } : story)),
-    );
-  };
-
-  const handleStoryPortraitUpload = async (
-    story: PlayerStory,
-    event: ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    try {
-      const dataUrl = await readPortraitFile(file);
-      updateStory(story.id, {
-        imageSrc: dataUrl,
-        imageAlt: story.imageAlt || `${story.playerNickname || "Player"} portrait`,
-      });
-      flashNotice("ok", `Updated portrait for ${story.playerNickname || "player"}.`);
-    } catch (error) {
-      flashNotice("err", error instanceof Error ? error.message : "Could not load portrait image.");
-    }
-  };
-
-  const removeStory = (id: string) => {
-    setPlayerStories(content.playerStories.filter((story) => story.id !== id));
-  };
-
-  const addFaqItem = () => {
-    const next: FaqItem = {
-      id: makeId("faq"),
-      category: content.faqCategories[0]?.id ?? "migration-basics",
-      question: "",
-      answer: "",
-      featured: false,
-      isPlaceholder: true,
-    };
-    setFaqItems([...content.faqItems, next]);
-  };
-
-  const updateFaqItem = (id: string, patch: Partial<FaqItem>) => {
-    setFaqItems(content.faqItems.map((item) => (item.id === id ? { ...item, ...patch } : item)));
-  };
-
-  const removeFaqItem = (id: string) => {
-    setFaqItems(content.faqItems.filter((item) => item.id !== id));
-  };
-
-  const addContact = () => {
-    const next: AllianceContact = {
-      id: makeId("alliance"),
-      allianceCode: "NEW",
-      allianceName: "New Alliance",
-      focusLabel: "Primary Focus — TBD",
-      status: "Pending",
-      contactLabel: "Recruitment Lead",
-      contactHandle: "",
-      contactHref: "",
-      notes: "",
-      featured: false,
-      isPlaceholder: true,
-    };
-    setAllianceContacts([...content.allianceContacts, next]);
-  };
-
-  const updateContact = (id: string, patch: Partial<AllianceContact>) => {
-    setAllianceContacts(
-      content.allianceContacts.map((contact) =>
-        contact.id === id ? { ...contact, ...patch } : contact,
-      ),
-    );
-  };
-
-  const removeContact = (id: string) => {
-    setAllianceContacts(content.allianceContacts.filter((contact) => contact.id !== id));
   };
 
   return (
     <section
-      aria-label="PROTOCOL 778 Content Manager"
-      className="min-h-svh bg-background pb-[var(--section-space)] pt-[clamp(6.5rem,10vw,8.5rem)] text-foreground"
+      aria-label="PROTOCOL 778 Content Management Studio"
+      className="relative min-h-[100svh] overflow-x-clip bg-background pb-20 pt-[calc(clamp(1.25rem,2.1vw,1.875rem)+3.25rem)] text-foreground"
     >
-      <div className="mx-auto flex w-[var(--container)] flex-col gap-8">
-        {/* Header */}
-        <div className="flex flex-col gap-6 border-b border-foreground/15 pb-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-col gap-3">
+      {/* Top Studio Bar */}
+      <div className="sticky top-[calc(clamp(1.25rem,2.1vw,1.875rem)+3.25rem)] z-30 border-b border-foreground/12 bg-background/92 backdrop-blur-md">
+        <div className="mx-auto flex w-[var(--container)] flex-wrap items-center justify-between gap-2.5 py-2.5">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               to="/"
-              className="inline-flex min-h-[44px] w-fit items-center gap-2 text-[length:var(--text-small)] uppercase tracking-[0.06em] text-accent transition-opacity hover:opacity-80"
+              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[var(--radius)] border border-foreground/15 bg-muted/40 px-3 text-[0.72rem] font-bold uppercase tracking-[0.06em] text-foreground transition-colors hover:border-accent hover:text-accent"
             >
-              <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-              <span>Back to Public Site</span>
+              <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Live Site</span>
             </Link>
-            <h1 className="text-[length:var(--text-h1)] leading-[1.04] [overflow-wrap:anywhere]">
-              Content Manager
-            </h1>
-            <p className="max-w-[54ch] text-pretty text-[length:var(--text-body)] leading-[1.55] text-muted-foreground">
-              Update community showcase copy, player stories, FAQ entries, recruitment contacts, featured flags, and section visibility. Changes apply immediately on the homepage.
-            </p>
+            <div className="min-w-0">
+              <p className="truncate font-[family-name:var(--font-heading)] text-[1rem] uppercase leading-none tracking-[0.04em] text-foreground sm:text-[1.1rem]">
+                Content Studio
+              </p>
+              <p className="mt-0.5 truncate text-[0.68rem] text-muted-foreground">
+                {hasLocalOverrides ? formatRelativeTime(lastSavedAt) : "Default content · local browser save"}
+              </p>
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open quick search and commands"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-[var(--radius)] border border-foreground/15 bg-muted/40 px-3 text-[0.72rem] text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
+            >
+              <Search className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden md:inline">Search</span>
+              <kbd className="hidden rounded border border-foreground/15 bg-background/70 px-1.5 py-0.5 font-sans text-[0.62rem] lg:inline">
+                ⌘K
+              </kbd>
+            </button>
+
+            <div className="inline-flex items-center rounded-[var(--radius)] border border-foreground/15 bg-muted/40 p-0.5">
+              <button
+                type="button"
+                disabled={!canUndo}
+                onClick={() => {
+                  undo();
+                  notify("ok", "Undid last change.");
+                }}
+                title={canUndo ? `Undo (${undoCount})` : "Nothing to undo"}
+                aria-label="Undo"
+                className="flex size-8 items-center justify-center rounded-[var(--radius)] text-foreground transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <Undo2 className="size-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                disabled={!canRedo}
+                onClick={() => {
+                  redo();
+                  notify("ok", "Redid change.");
+                }}
+                title={canRedo ? `Redo (${redoCount})` : "Nothing to redo"}
+                aria-label="Redo"
+                className="flex size-8 items-center justify-center rounded-[var(--radius)] text-foreground transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <Redo2 className="size-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleQuickSnapshot}
+              title="Save local snapshot"
+              aria-label="Save snapshot"
+              className="hidden min-h-[38px] items-center gap-1.5 rounded-[var(--radius)] border border-foreground/15 bg-muted/40 px-3 text-[0.72rem] font-bold uppercase tracking-[0.05em] text-foreground transition-colors hover:border-accent hover:text-accent sm:inline-flex"
+            >
+              <Save className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden lg:inline">Snapshot</span>
+            </button>
+
             <button
               type="button"
               onClick={handleExport}
-              className="btn-secondary min-h-[44px] px-4"
+              className="btn-primary min-h-[38px] px-3 text-[0.72rem]"
             >
-              <Download className="size-4 shrink-0" aria-hidden="true" />
-              <span>Export JSON</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="btn-secondary min-h-[44px] px-4"
-            >
-              <Upload className="size-4 shrink-0" aria-hidden="true" />
-              <span>Import JSON</span>
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/json,.json"
-              onChange={(event) => void handleImportFile(event)}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={handleReset}
-              disabled={!hasLocalOverrides}
-              className={cn(
-                "btn-secondary min-h-[44px] px-4",
-                !hasLocalOverrides && "cursor-not-allowed opacity-45",
-              )}
-            >
-              <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
-              <span>Reset Defaults</span>
+              <Download className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Export</span>
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Honest local storage notice */}
-        <div className="flex items-start gap-3 rounded-[var(--radius-card)] border border-accent/35 bg-accent/10 p-4 text-[length:var(--text-small)] leading-[1.5] text-foreground/90">
-          <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-          <p>
-            Edits are stored locally in this browser and immediately update the live preview without editing code. Because no backend database or login service is connected yet, this page is not password-protected and does not sync across other visitors&apos; devices—export a JSON snapshot to back up or share updates.
-          </p>
-        </div>
-
-        {notice && (
-          <div
-            role="status"
-            className={cn(
-              "rounded-[var(--radius)] border px-4 py-3 text-[length:var(--text-small)]",
-              notice.kind === "ok"
-                ? "border-accent/50 bg-accent/15 text-accent"
-                : "border-destructive/60 bg-destructive/15 text-foreground",
-            )}
-          >
-            {notice.text}
+      {/* Main Studio Shell */}
+      <div className="mx-auto flex w-[var(--container)] flex-col gap-5 pt-5 lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start lg:gap-7">
+        {/* Desktop Sidebar */}
+        <aside
+          aria-label="CMS section navigation"
+          className="hidden flex-col gap-5 lg:sticky lg:top-[calc(clamp(1.25rem,2.1vw,1.875rem)+8rem)] lg:flex lg:max-h-[calc(100svh-clamp(1.25rem,2.1vw,1.875rem)-9rem)] lg:overflow-y-auto lg:pr-1"
+        >
+          <div>
+            <p className="mb-2 px-2.5 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+              Studio
+            </p>
+            <nav className="flex flex-col gap-0.5">
+              {studioEntries.map((entry) => {
+                const Icon = entry.icon;
+                const active = activeTab === entry.id;
+                const badge = getBadgeCount(entry.id);
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => navigateTab(entry.id)}
+                    className={cn(
+                      "flex min-h-[40px] w-full items-center justify-between gap-2 rounded-[var(--radius)] px-2.5 text-left text-[0.82rem] transition-colors",
+                      active
+                        ? "bg-accent text-accent-foreground font-bold"
+                        : "text-foreground/80 hover:bg-muted/60 hover:text-foreground",
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{entry.label}</span>
+                    </span>
+                    {badge !== null && (
+                      <span
+                        className={cn(
+                          "rounded-full px-1.5 py-0.5 text-[0.62rem] font-bold tabular-nums",
+                          active
+                            ? "bg-accent-foreground/20 text-accent-foreground"
+                            : "bg-foreground/10 text-muted-foreground",
+                        )}
+                      >
+                        {badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
           </div>
-        )}
 
-        {/* Tab bar */}
-        <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-          <div role="tablist" aria-label="Content sections" className="flex w-max gap-2 sm:w-full sm:flex-wrap">
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
+          <div>
+            <p className="mb-2 px-2.5 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+              Site &amp; Sections
+            </p>
+            <nav className="flex flex-col gap-0.5">
+              {sectionEntries.map((entry) => {
+                const Icon = entry.icon;
+                const active = activeTab === entry.id;
+                const hidden = entry.visibilityKey ? !content.sectionVisibility[entry.visibilityKey] : false;
+                const badge = getBadgeCount(entry.id);
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => navigateTab(entry.id)}
+                    className={cn(
+                      "flex min-h-[38px] w-full items-center justify-between gap-2 rounded-[var(--radius)] px-2.5 text-left text-[0.8rem] transition-colors",
+                      active
+                        ? "bg-accent text-accent-foreground font-bold"
+                        : "text-foreground/80 hover:bg-muted/60 hover:text-foreground",
+                      hidden && !active && "opacity-55",
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{entry.label}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      {hidden && <EyeOff className="size-3 opacity-75" aria-label="Hidden section" />}
+                      {badge !== null && (
+                        <span
+                          className={cn(
+                            "rounded-full px-1.5 py-0.5 text-[0.6rem] font-bold tabular-nums",
+                            active
+                              ? "bg-accent-foreground/20 text-accent-foreground"
+                              : "bg-foreground/10 text-muted-foreground",
+                          )}
+                        >
+                          {badge}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </aside>
+
+        {/* Mobile / Tablet Horizontal Navigation Strip */}
+        <div className="-mx-4 overflow-x-auto px-4 pb-1 lg:hidden">
+          <div role="tablist" aria-label="CMS sections" className="flex w-max gap-1.5">
+            {NAV_ENTRIES.map((entry) => {
+              const Icon = entry.icon;
+              const active = activeTab === entry.id;
               return (
                 <button
-                  key={tab.id}
+                  key={entry.id}
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => navigateTab(entry.id)}
                   className={cn(
-                    "inline-flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius)] border px-4 py-2.5 font-[family-name:var(--font-heading)] text-[length:var(--text-small)] uppercase leading-none tracking-[0.04em] transition-colors",
+                    "inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[0.72rem] font-bold uppercase tracking-[0.04em]",
                     active
                       ? "border-accent bg-accent text-accent-foreground"
-                      : "border-foreground/15 bg-muted/35 text-foreground/85 hover:border-accent/50",
+                      : "border-foreground/15 bg-muted/35 text-foreground/80",
                   )}
                 >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  <span>{tab.label}</span>
+                  <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{entry.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Visibility panel */}
-        {activeTab === "visibility" && (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {VISIBILITY_ITEMS.map((item) => {
-              const enabled = content.sectionVisibility[item.key];
-              return (
-                <div
-                  key={item.key}
-                  className="flex items-start justify-between gap-4 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-5"
-                >
-                  <div className="min-w-0">
-                    <h2 className="text-[length:var(--text-h3)] leading-[1.15]">{item.label}</h2>
-                    <p className="mt-1.5 text-[length:var(--text-small)] leading-[1.45] text-muted-foreground">
-                      {item.description}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={enabled}
-                    aria-label={`Toggle ${item.label}`}
-                    onClick={() => updateSectionVisibility({ [item.key]: !enabled })}
-                    className={cn(
-                      "min-h-[44px] min-w-[76px] shrink-0 rounded-[var(--radius)] border px-3 text-[length:var(--text-small)] font-bold uppercase tracking-[0.04em] transition-colors",
-                      enabled
-                        ? "border-accent bg-accent text-accent-foreground"
-                        : "border-foreground/20 bg-background text-muted-foreground",
-                    )}
-                  >
-                    {enabled ? "Shown" : "Hidden"}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Community panel */}
-        {activeTab === "community" && (
-          <div className="flex flex-col gap-6">
-            <div className="grid grid-cols-1 gap-4 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-5 sm:p-6 md:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="comm-eyebrow" className={LABEL_CLASS}>Eyebrow</label>
-                <input
-                  id="comm-eyebrow"
-                  type="text"
-                  value={content.communityShowcase.eyebrow}
-                  onChange={(e) =>
-                    updateCommunityShowcase({ ...content.communityShowcase, eyebrow: e.target.value })
-                  }
-                  className={FIELD_CLASS}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="comm-title" className={LABEL_CLASS}>Title</label>
-                <input
-                  id="comm-title"
-                  type="text"
-                  value={content.communityShowcase.title}
-                  onChange={(e) =>
-                    updateCommunityShowcase({ ...content.communityShowcase, title: e.target.value })
-                  }
-                  className={FIELD_CLASS}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5 md:col-span-2">
-                <label htmlFor="comm-subtitle" className={LABEL_CLASS}>Subtitle</label>
-                <textarea
-                  id="comm-subtitle"
-                  value={content.communityShowcase.subtitle}
-                  onChange={(e) =>
-                    updateCommunityShowcase({ ...content.communityShowcase, subtitle: e.target.value })
-                  }
-                  className={TEXTAREA_CLASS}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="comm-lead-src" className={LABEL_CLASS}>Lead Image URL</label>
-                <input
-                  id="comm-lead-src"
-                  type="text"
-                  value={content.communityShowcase.imageLead.imageSrc}
-                  onChange={(e) =>
-                    updateCommunityShowcase({
-                      ...content.communityShowcase,
-                      imageLead: { ...content.communityShowcase.imageLead, imageSrc: e.target.value },
-                    })
-                  }
-                  className={FIELD_CLASS}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="comm-lead-alt" className={LABEL_CLASS}>Lead Image Alt Text</label>
-                <input
-                  id="comm-lead-alt"
-                  type="text"
-                  value={content.communityShowcase.imageLead.imageAlt}
-                  onChange={(e) =>
-                    updateCommunityShowcase({
-                      ...content.communityShowcase,
-                      imageLead: { ...content.communityShowcase.imageLead, imageAlt: e.target.value },
-                    })
-                  }
-                  className={FIELD_CLASS}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-              {content.communityShowcase.pillars.map((pillar) => (
-                <div
-                  key={pillar.id}
-                  className="flex flex-col gap-3.5 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[length:var(--text-small)] font-bold uppercase tracking-[0.06em] text-accent">
-                      {pillar.eyebrow}
-                    </span>
-                    <button
-                      type="button"
-                      aria-pressed={pillar.featured}
-                      onClick={() => updatePillar(pillar.id, { featured: !pillar.featured })}
-                      className={cn(
-                        "inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
-                        pillar.featured
-                          ? "border-accent bg-accent text-accent-foreground"
-                          : "border-foreground/20 text-muted-foreground",
-                      )}
-                    >
-                      <Star className="size-3.5" aria-hidden="true" />
-                      <span>{pillar.featured ? "Featured" : "Feature"}</span>
-                    </button>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor={`pillar-title-${pillar.id}`} className={LABEL_CLASS}>Title</label>
-                    <input
-                      id={`pillar-title-${pillar.id}`}
-                      type="text"
-                      value={pillar.title}
-                      onChange={(e) => updatePillar(pillar.id, { title: e.target.value })}
-                      className={FIELD_CLASS}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor={`pillar-desc-${pillar.id}`} className={LABEL_CLASS}>Description</label>
-                    <textarea
-                      id={`pillar-desc-${pillar.id}`}
-                      value={pillar.description}
-                      onChange={(e) => updatePillar(pillar.id, { description: e.target.value })}
-                      className={TEXTAREA_CLASS}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor={`pillar-highlights-${pillar.id}`} className={LABEL_CLASS}>
-                      Highlights (one per line)
-                    </label>
-                    <textarea
-                      id={`pillar-highlights-${pillar.id}`}
-                      value={pillar.highlights.join(String.fromCharCode(10))}
-                      onChange={(e) =>
-                        updatePillar(pillar.id, {
-                          highlights: e.target.value
-                            .split(/\r?\n/)
-                            .map((line) => line.trim())
-                            .filter(Boolean),
-                        })
-                      }
-                      className={TEXTAREA_CLASS}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Player Testimonials panel */}
-        {activeTab === "stories" && (
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-col gap-1">
-                <p className="text-[length:var(--text-small)] text-muted-foreground">
-                  {content.playerStories.length} testimonial{content.playerStories.length === 1 ? "" : "s"} total ·{" "}
-                  <span className="text-foreground">{pendingStoriesCount} pending approval</span> ·{" "}
-                  <span className="text-accent">{content.playerStories.length - pendingStoriesCount} approved</span>
-                </p>
-                <p className="text-[0.78rem] text-muted-foreground">
-                  Replace draft text with verified quotes and upload player portraits before marking an entry Approved.
-                </p>
-              </div>
-              <button type="button" onClick={addStory} className="btn-primary min-h-[44px] px-4">
-                <Plus className="size-4 shrink-0" aria-hidden="true" />
-                <span>Add Testimonial</span>
+        {/* Workspace Column */}
+        <div className="flex min-w-0 flex-col gap-4">
+          {/* Honest Storage & Persistence Notice */}
+          <div className="flex items-start gap-2.5 rounded-[var(--radius)] border border-foreground/12 bg-muted/25 px-3.5 py-2.5 text-[0.74rem] leading-[1.45] text-muted-foreground">
+            <HardDrive className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />
+            <p>
+              Edits auto-save in this browser and update the site immediately. For cross-device sync or permanent publishing, export a JSON backup (or TypeScript seed) from{" "}
+              <button
+                type="button"
+                onClick={() => navigateTab("history")}
+                className="font-bold text-accent hover:underline"
+              >
+                History &amp; Backups
               </button>
-            </div>
-
-            {storyAlliances.length > 2 && (
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Filter testimonials by alliance">
-                {storyAlliances.map((code) => {
-                  const active = effectiveStoryFilter === code;
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setStoryFilter(code)}
-                      className={cn(
-                        "min-h-[40px] rounded-[var(--radius)] border px-3.5 text-[0.75rem] uppercase tracking-[0.05em] transition-colors",
-                        active
-                          ? "border-accent bg-accent font-bold text-accent-foreground"
-                          : "border-foreground/15 bg-muted/30 text-muted-foreground hover:border-accent/50 hover:text-foreground",
-                      )}
-                    >
-                      {code}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {filteredStories.length === 0 ? (
-              <div className="rounded-[var(--radius-card)] border border-dashed border-foreground/25 bg-muted/20 p-8 text-center text-[length:var(--text-small)] text-muted-foreground">
-                No testimonials match this filter. Click &ldquo;Add Testimonial&rdquo; to create one.
-              </div>
-            ) : (
-              <div className="flex flex-col gap-4">
-                {filteredStories.map((story) => {
-                  const approvalStatus: PlayerApprovalStatus =
-                    story.approvalStatus === "approved" || (!story.approvalStatus && !story.isPlaceholder)
-                      ? "approved"
-                      : "pending";
-                  const isPending = approvalStatus === "pending";
-
-                  return (
-                    <div
-                      key={story.id}
-                      className={cn(
-                        "flex flex-col gap-4 rounded-[var(--radius-card)] border p-5",
-                        isPending
-                          ? "border-foreground/15 bg-muted/30"
-                          : "border-accent/40 bg-muted/40",
-                      )}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            aria-pressed={story.featured}
-                            onClick={() => updateStory(story.id, { featured: !story.featured })}
-                            className={cn(
-                              "inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
-                              story.featured
-                                ? "border-accent bg-accent text-accent-foreground"
-                                : "border-foreground/20 text-muted-foreground",
-                            )}
-                          >
-                            <Star className="size-3.5" aria-hidden="true" />
-                            <span>{story.featured ? "Featured" : "Feature"}</span>
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={!isPending}
-                            onClick={() => {
-                              const nextStatus: PlayerApprovalStatus = isPending ? "approved" : "pending";
-                              updateStory(story.id, {
-                                approvalStatus: nextStatus,
-                                isPlaceholder: nextStatus === "pending",
-                              });
-                            }}
-                            className={cn(
-                              "inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
-                              isPending
-                                ? "border-foreground/25 bg-background text-muted-foreground"
-                                : "border-accent/50 bg-accent/15 text-accent",
-                            )}
-                          >
-                            {isPending ? (
-                              <Clock className="size-3.5" aria-hidden="true" />
-                            ) : (
-                              <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                            )}
-                            <span>{isPending ? "Draft · Pending Approval" : "Approved Quote"}</span>
-                          </button>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeStory(story.id)}
-                          aria-label={`Remove story ${story.playerNickname || story.id}`}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border border-destructive/40 px-3 text-[0.75rem] uppercase tracking-[0.05em] text-foreground transition-colors hover:bg-destructive/20"
-                        >
-                          <Trash2 className="size-3.5" aria-hidden="true" />
-                          <span>Remove</span>
-                        </button>
-                      </div>
-
-                      {/* Portrait preview & upload */}
-                      <div className="flex flex-wrap items-center gap-4 rounded-[var(--radius)] border border-foreground/10 bg-background/50 p-3.5">
-                        <PlayerAvatar
-                          nickname={story.playerNickname || "Player"}
-                          allianceCode={story.destinationAlliance || "778"}
-                          imageSrc={story.imageSrc}
-                          imageAlt={story.imageAlt}
-                          size="lg"
-                        />
-                        <div className="flex min-w-0 flex-1 flex-col gap-2">
-                          <span className={LABEL_CLASS}>Player Portrait</span>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius)] border border-accent/50 bg-accent/10 px-3 text-[0.72rem] font-bold uppercase tracking-[0.06em] text-accent transition-colors hover:bg-accent hover:text-accent-foreground">
-                              <ImagePlus className="size-3.5 shrink-0" aria-hidden="true" />
-                              <span>Upload Portrait</span>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={(event) => void handleStoryPortraitUpload(story, event)}
-                                className="hidden"
-                              />
-                            </label>
-                            {story.imageSrc && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateStory(story.id, { imageSrc: undefined, imageAlt: undefined })
-                                }
-                                className="inline-flex min-h-[40px] items-center rounded-[var(--radius)] border border-foreground/20 px-3 text-[0.72rem] uppercase tracking-[0.05em] text-muted-foreground hover:text-foreground"
-                              >
-                                Remove Photo
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-                        <div className="flex flex-col gap-1.5">
-                          <label htmlFor={`story-nick-${story.id}`} className={LABEL_CLASS}>
-                            Player Nickname
-                          </label>
-                          <input
-                            id={`story-nick-${story.id}`}
-                            type="text"
-                            value={story.playerNickname}
-                            onChange={(e) => updateStory(story.id, { playerNickname: e.target.value })}
-                            className={FIELD_CLASS}
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                          <label htmlFor={`story-alliance-${story.id}`} className={LABEL_CLASS}>
-                            Alliance Code
-                          </label>
-                          <input
-                            id={`story-alliance-${story.id}`}
-                            type="text"
-                            value={story.destinationAlliance}
-                            onChange={(e) =>
-                              updateStory(story.id, { destinationAlliance: e.target.value })
-                            }
-                            className={FIELD_CLASS}
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                          <label htmlFor={`story-alliance-name-${story.id}`} className={LABEL_CLASS}>
-                            Full Alliance Name (Optional)
-                          </label>
-                          <input
-                            id={`story-alliance-name-${story.id}`}
-                            type="text"
-                            placeholder={story.destinationAlliance || "Optional full name"}
-                            value={story.allianceName ?? ""}
-                            onChange={(e) =>
-                              updateStory(story.id, { allianceName: e.target.value || undefined })
-                            }
-                            className={FIELD_CLASS}
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                          <label htmlFor={`story-theme-${story.id}`} className={LABEL_CLASS}>
-                            Topic / Theme
-                          </label>
-                          <select
-                            id={`story-theme-${story.id}`}
-                            value={story.theme ?? ""}
-                            onChange={(e) =>
-                              updateStory(story.id, { theme: e.target.value || undefined })
-                            }
-                            className={FIELD_CLASS}
-                          >
-                            <option value="">General Community</option>
-                            {THEME_OPTIONS.map((option) => (
-                              <option key={option} value={option}>
-                                {option}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                          <label htmlFor={`story-variant-${story.id}`} className={LABEL_CLASS}>
-                            Card Layout Style
-                          </label>
-                          <select
-                            id={`story-variant-${story.id}`}
-                            value={story.cardVariant ?? "editorial"}
-                            onChange={(e) =>
-                              updateStory(story.id, {
-                                cardVariant: e.target.value as PlayerCardVariant,
-                              })
-                            }
-                            className={FIELD_CLASS}
-                          >
-                            {CARD_VARIANT_OPTIONS.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                          <label htmlFor={`story-origin-${story.id}`} className={LABEL_CLASS}>
-                            Origin State (Optional)
-                          </label>
-                          <input
-                            id={`story-origin-${story.id}`}
-                            type="text"
-                            placeholder="Leave blank if current resident"
-                            value={story.originState}
-                            onChange={(e) => updateStory(story.id, { originState: e.target.value })}
-                            className={FIELD_CLASS}
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1.5 md:col-span-3">
-                          <label htmlFor={`story-text-${story.id}`} className={LABEL_CLASS}>
-                            Testimonial Text
-                          </label>
-                          <textarea
-                            id={`story-text-${story.id}`}
-                            value={story.testimonial}
-                            onChange={(e) => updateStory(story.id, { testimonial: e.target.value })}
-                            className={TEXTAREA_CLASS}
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1.5 md:col-span-2">
-                          <label htmlFor={`story-img-${story.id}`} className={LABEL_CLASS}>
-                            Portrait Image URL (Optional)
-                          </label>
-                          <input
-                            id={`story-img-${story.id}`}
-                            type="text"
-                            value={story.imageSrc?.startsWith("data:") ? "" : (story.imageSrc ?? "")}
-                            onChange={(e) =>
-                              updateStory(story.id, { imageSrc: e.target.value || undefined })
-                            }
-                            placeholder={
-                              story.imageSrc?.startsWith("data:")
-                                ? "Uploaded portrait stored locally — paste a URL to replace"
-                                : "Or paste an image URL"
-                            }
-                            className={FIELD_CLASS}
-                          />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                          <label htmlFor={`story-alt-${story.id}`} className={LABEL_CLASS}>
-                            Image Alt Text
-                          </label>
-                          <input
-                            id={`story-alt-${story.id}`}
-                            type="text"
-                            value={story.imageAlt ?? ""}
-                            onChange={(e) =>
-                              updateStory(story.id, { imageAlt: e.target.value || undefined })
-                            }
-                            className={FIELD_CLASS}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+              .
+            </p>
           </div>
-        )}
 
-        {/* FAQ panel */}
-        {activeTab === "faq" && (
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[length:var(--text-small)] text-muted-foreground">
-                {content.faqItems.length} FAQ entr{content.faqItems.length === 1 ? "y" : "ies"} across {content.faqCategories.length} categories.
-              </p>
-              <button type="button" onClick={addFaqItem} className="btn-primary min-h-[44px] px-4">
-                <Plus className="size-4 shrink-0" aria-hidden="true" />
-                <span>Add Question</span>
-              </button>
+          {storageError && (
+            <div
+              role="alert"
+              className="flex items-center gap-2 rounded-[var(--radius)] border border-destructive/50 bg-destructive/15 px-4 py-3 text-[0.8rem] text-foreground"
+            >
+              <AlertCircle className="size-4 shrink-0 text-destructive" aria-hidden="true" />
+              <span>{storageError}</span>
             </div>
+          )}
 
-            <div className="flex flex-col gap-4">
-              {content.faqItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        aria-pressed={item.featured}
-                        onClick={() => updateFaqItem(item.id, { featured: !item.featured })}
-                        className={cn(
-                          "inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
-                          item.featured
-                            ? "border-accent bg-accent text-accent-foreground"
-                            : "border-foreground/20 text-muted-foreground",
-                        )}
-                      >
-                        <Star className="size-3.5" aria-hidden="true" />
-                        <span>{item.featured ? "Featured" : "Feature"}</span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={item.isPlaceholder}
-                        onClick={() => updateFaqItem(item.id, { isPlaceholder: !item.isPlaceholder })}
-                        className={cn(
-                          "min-h-[44px] rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
-                          item.isPlaceholder
-                            ? "border-foreground/25 bg-background text-muted-foreground"
-                            : "border-accent/50 bg-accent/15 text-accent",
-                        )}
-                      >
-                        {item.isPlaceholder ? "Editable Note" : "Confirmed"}
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => removeFaqItem(item.id)}
-                      aria-label={`Remove FAQ ${item.question || item.id}`}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border border-destructive/40 px-3 text-[0.75rem] uppercase tracking-[0.05em] text-foreground transition-colors hover:bg-destructive/20"
-                    >
-                      <Trash2 className="size-3.5" aria-hidden="true" />
-                      <span>Remove</span>
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor={`faq-cat-${item.id}`} className={LABEL_CLASS}>Category</label>
-                      <select
-                        id={`faq-cat-${item.id}`}
-                        value={item.category}
-                        onChange={(e) =>
-                          updateFaqItem(item.id, { category: e.target.value as FaqCategoryId })
-                        }
-                        className={FIELD_CLASS}
-                      >
-                        {content.faqCategories.map((cat) => (
-                          <option key={cat.id} value={cat.id}>
-                            {cat.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="flex flex-col gap-1.5 md:col-span-2">
-                      <label htmlFor={`faq-q-${item.id}`} className={LABEL_CLASS}>Question</label>
-                      <input
-                        id={`faq-q-${item.id}`}
-                        type="text"
-                        value={item.question}
-                        onChange={(e) => updateFaqItem(item.id, { question: e.target.value })}
-                        className={FIELD_CLASS}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5 md:col-span-3">
-                      <label htmlFor={`faq-a-${item.id}`} className={LABEL_CLASS}>Answer</label>
-                      <textarea
-                        id={`faq-a-${item.id}`}
-                        value={item.answer}
-                        onChange={(e) => updateFaqItem(item.id, { answer: e.target.value })}
-                        className={TEXTAREA_CLASS}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
+          {statusMessage && (
+            <div
+              role="status"
+              className={cn(
+                "flex items-center gap-2 rounded-[var(--radius)] border px-4 py-2.5 text-[0.8rem]",
+                statusMessage.kind === "ok"
+                  ? "border-accent/45 bg-accent/10 text-accent"
+                  : "border-destructive/50 bg-destructive/15 text-foreground",
+              )}
+            >
+              {statusMessage.kind === "ok" ? (
+                <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>{statusMessage.text}</span>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Recruitment panel */}
-        {activeTab === "recruitment" && (
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[length:var(--text-small)] text-muted-foreground">
-                {content.allianceContacts.length} alliance contact{content.allianceContacts.length === 1 ? "" : "s"} configured.
-              </p>
-              <button type="button" onClick={addContact} className="btn-primary min-h-[44px] px-4">
-                <Plus className="size-4 shrink-0" aria-hidden="true" />
-                <span>Add Alliance</span>
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              {content.allianceContacts.map((contact) => (
-                <div
-                  key={contact.id}
-                  className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        aria-pressed={contact.featured}
-                        onClick={() => updateContact(contact.id, { featured: !contact.featured })}
-                        className={cn(
-                          "inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
-                          contact.featured
-                            ? "border-accent bg-accent text-accent-foreground"
-                            : "border-foreground/20 text-muted-foreground",
-                        )}
-                      >
-                        <Star className="size-3.5" aria-hidden="true" />
-                        <span>{contact.featured ? "Featured" : "Feature"}</span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={contact.isPlaceholder}
-                        onClick={() => updateContact(contact.id, { isPlaceholder: !contact.isPlaceholder })}
-                        className={cn(
-                          "min-h-[44px] rounded-[var(--radius)] border px-3 text-[0.75rem] uppercase tracking-[0.05em]",
-                          contact.isPlaceholder
-                            ? "border-foreground/25 bg-background text-muted-foreground"
-                            : "border-accent/50 bg-accent/15 text-accent",
-                        )}
-                      >
-                        {contact.isPlaceholder ? "Placeholder" : "Live Contact"}
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => removeContact(contact.id)}
-                      aria-label={`Remove contact ${contact.allianceName || contact.id}`}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius)] border border-destructive/40 px-3 text-[0.75rem] uppercase tracking-[0.05em] text-foreground transition-colors hover:bg-destructive/20"
-                    >
-                      <Trash2 className="size-3.5" aria-hidden="true" />
-                      <span>Remove</span>
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor={`c-code-${contact.id}`} className={LABEL_CLASS}>Alliance Code</label>
-                      <input
-                        id={`c-code-${contact.id}`}
-                        type="text"
-                        value={contact.allianceCode}
-                        onChange={(e) => updateContact(contact.id, { allianceCode: e.target.value })}
-                        className={FIELD_CLASS}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor={`c-name-${contact.id}`} className={LABEL_CLASS}>Alliance Name</label>
-                      <input
-                        id={`c-name-${contact.id}`}
-                        type="text"
-                        value={contact.allianceName}
-                        onChange={(e) => updateContact(contact.id, { allianceName: e.target.value })}
-                        className={FIELD_CLASS}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor={`c-status-${contact.id}`} className={LABEL_CLASS}>Status</label>
-                      <select
-                        id={`c-status-${contact.id}`}
-                        value={contact.status}
-                        onChange={(e) =>
-                          updateContact(contact.id, { status: e.target.value as RecruitmentStatus })
-                        }
-                        className={FIELD_CLASS}
-                      >
-                        {STATUS_OPTIONS.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor={`c-focus-${contact.id}`} className={LABEL_CLASS}>Focus Label</label>
-                      <input
-                        id={`c-focus-${contact.id}`}
-                        type="text"
-                        value={contact.focusLabel}
-                        onChange={(e) => updateContact(contact.id, { focusLabel: e.target.value })}
-                        className={FIELD_CLASS}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor={`c-label-${contact.id}`} className={LABEL_CLASS}>Contact Label</label>
-                      <input
-                        id={`c-label-${contact.id}`}
-                        type="text"
-                        value={contact.contactLabel}
-                        onChange={(e) => updateContact(contact.id, { contactLabel: e.target.value })}
-                        className={FIELD_CLASS}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor={`c-handle-${contact.id}`} className={LABEL_CLASS}>Contact Handle</label>
-                      <input
-                        id={`c-handle-${contact.id}`}
-                        type="text"
-                        value={contact.contactHandle}
-                        onChange={(e) => updateContact(contact.id, { contactHandle: e.target.value })}
-                        className={FIELD_CLASS}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5 md:col-span-3">
-                      <label htmlFor={`c-href-${contact.id}`} className={LABEL_CLASS}>
-                        Optional Contact Link (https://... or #migration-application)
-                      </label>
-                      <input
-                        id={`c-href-${contact.id}`}
-                        type="text"
-                        value={contact.contactHref ?? ""}
-                        onChange={(e) =>
-                          updateContact(contact.id, { contactHref: e.target.value || undefined })
-                        }
-                        placeholder="Leave empty to let visitors copy the contact handle"
-                        className={FIELD_CLASS}
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5 md:col-span-3">
-                      <label htmlFor={`c-notes-${contact.id}`} className={LABEL_CLASS}>Notes</label>
-                      <textarea
-                        id={`c-notes-${contact.id}`}
-                        value={contact.notes}
-                        onChange={(e) => updateContact(contact.id, { notes: e.target.value })}
-                        className={TEXTAREA_CLASS}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+          {renderActiveEditor()}
+        </div>
       </div>
+
+      <CmsCommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        commands={commands}
+        onNavigate={navigateTab}
+      />
     </section>
   );
 }

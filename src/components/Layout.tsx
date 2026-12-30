@@ -1,61 +1,76 @@
 import { Outlet, useLocation } from "react-router-dom";
 import NavbarYellowTileMedia from "@/components/navbars/NavbarYellowTileMedia";
 import FooterColumnLines from "@/components/sections/footer/FooterColumnLines";
+import { useProtocolContent } from "@/context/useProtocolContent";
 
 export default function Layout() {
   const { pathname } = useLocation();
+  const { content } = useProtocolContent();
+  const { siteSettings, sectionVisibility } = content;
   const anchor = (hash: string) => (pathname === "/" ? hash : `/${hash}`);
+
+  const navItems = [
+    ...(sectionVisibility.hero ? [{ name: "Home", href: anchor("#home") }] : []),
+    ...(sectionVisibility.communityShowcase ? [{ name: "Community", href: anchor("#community") }] : []),
+    ...(sectionVisibility.alliancesGallery ? [{ name: "Alliances", href: anchor("#gallery") }] : []),
+    ...(sectionVisibility.migrationCenter ? [{ name: "Calculator", href: anchor("#migration-center") }] : []),
+    ...(sectionVisibility.playerStories ? [{ name: "Stories", href: anchor("#stories") }] : []),
+    ...(sectionVisibility.faqGuide ? [{ name: "FAQ", href: anchor("#faq") }] : []),
+    ...(sectionVisibility.recruitmentDirectory ? [{ name: "Recruitment", href: anchor("#recruitment") }] : []),
+  ];
+
+  const footerColumns = [
+    {
+      title: "Explore",
+      links: [
+        ...(sectionVisibility.hero ? [{ text: "Home", href: anchor("#home") }] : []),
+        ...(sectionVisibility.communityShowcase ? [{ text: "Community", href: anchor("#community") }] : []),
+        ...(sectionVisibility.alliancesGallery ? [{ text: "Alliances", href: anchor("#gallery") }] : []),
+        ...(sectionVisibility.migrationCenter ? [{ text: "Migration Center", href: anchor("#migration-center") }] : []),
+      ],
+    },
+    {
+      title: "Guides",
+      links: [
+        ...(sectionVisibility.tierReference ? [{ text: "Tier Reference", href: anchor("#pricing-line-columns") }] : []),
+        ...(sectionVisibility.playerStories ? [{ text: "Player Testimonials", href: anchor("#stories") }] : []),
+        ...(sectionVisibility.faqGuide ? [{ text: "FAQ & Guide", href: anchor("#faq") }] : []),
+      ],
+    },
+    {
+      title: "Recruitment",
+      links: [
+        ...(sectionVisibility.recruitmentDirectory ? [{ text: "Alliance Contacts", href: anchor("#recruitment") }] : []),
+        ...(sectionVisibility.migrationCenter ? [{ text: "Apply Now", href: anchor("#migration-application") }] : []),
+        ...(sectionVisibility.contactCard ? [{ text: "Contact", href: anchor("#contact") }] : []),
+        { text: "Content Manager", href: "/admin" },
+      ],
+    },
+  ].filter((col) => col.links.length > 0);
 
   return (
     <div className="relative isolate min-h-svh flex flex-col bg-background text-foreground" data-button="outline" data-card="rule" data-pattern="rails">
       <header data-webild-section="Header">
         <NavbarYellowTileMedia
-          brand="PROTOCOL 778"
-          navItems={[
-            {
-              name: "Home",
-              href: anchor("#home")
-            },
-            {
-              name: "Community",
-              href: anchor("#community")
-            },
-            {
-              name: "Alliances",
-              href: anchor("#gallery")
-            },
-            {
-              name: "Calculator",
-              href: anchor("#migration-center")
-            },
-            {
-              name: "Stories",
-              href: anchor("#stories")
-            },
-            {
-              name: "FAQ",
-              href: anchor("#faq")
-            },
-            {
-              name: "Recruitment",
-              href: anchor("#recruitment")
-            }
-          ]}
+          brand={siteSettings.brand}
+          navItems={navItems}
           cta={{
-            text: "Find Your Alliance »",
-            href: anchor("#gallery")
+            text: siteSettings.navCtaText,
+            href: siteSettings.navCtaHref.startsWith("#")
+              ? anchor(siteSettings.navCtaHref)
+              : siteSettings.navCtaHref,
           }}
           socials={[
             {
               text: "Discord",
-              href: "#"
+              href: siteSettings.discordHref || "#",
             },
             {
               text: "YouTube",
-              href: "#"
-            }
+              href: siteSettings.youtubeHref || "#",
+            },
           ]}
-          logoSrc="https://storage.googleapis.com/webild/generated/logos/50963eb9-552f-45e8-b77f-61e3b6b9c46a-1798614836892.svg"
+          logoSrc={siteSettings.logoSrc}
         />
       </header>
       <main className="flex-grow" data-button="outline" data-card="rule" data-pattern="rails">
@@ -63,79 +78,19 @@ export default function Layout() {
       </main>
       <footer data-webild-section="Footer" data-section="footer">
         <FooterColumnLines
-          brand="PROTOCOL 778"
-          columns={[
-            {
-              title: "Explore",
-              links: [
-                {
-                  text: "Home",
-                  href: anchor("#home")
-                },
-                {
-                  text: "Community",
-                  href: anchor("#community")
-                },
-                {
-                  text: "Alliances",
-                  href: anchor("#gallery")
-                },
-                {
-                  text: "Migration Center",
-                  href: anchor("#migration-center")
-                }
-              ]
-            },
-            {
-              title: "Guides",
-              links: [
-                {
-                  text: "Tier Reference",
-                  href: anchor("#pricing-line-columns")
-                },
-                {
-                  text: "Player Testimonials",
-                  href: anchor("#stories")
-                },
-                {
-                  text: "FAQ & Guide",
-                  href: anchor("#faq")
-                }
-              ]
-            },
-            {
-              title: "Recruitment",
-              links: [
-                {
-                  text: "Alliance Contacts",
-                  href: anchor("#recruitment")
-                },
-                {
-                  text: "Apply Now",
-                  href: anchor("#migration-application")
-                },
-                {
-                  text: "Contact",
-                  href: anchor("#contact")
-                },
-                {
-                  text: "Content Manager",
-                  href: "/admin"
-                }
-              ]
-            }
-          ]}
+          brand={siteSettings.brand}
+          columns={footerColumns}
           credit={{
-            text: "© 2026 PROTOCOL 778. State 778 community hub for Last Z: Survival. Not affiliated with the game developer.",
-            href: anchor("#home")
+            text: siteSettings.footerCredit,
+            href: anchor("#home"),
           }}
           legalLinks={[
             {
               text: "Privacy policy",
-              href: "#"
-            }
+              href: siteSettings.privacyHref || "#",
+            },
           ]}
-          logoSrc="https://storage.googleapis.com/webild/generated/logos/50963eb9-552f-45e8-b77f-61e3b6b9c46a-1798614836892.svg"
+          logoSrc={siteSettings.logoSrc}
         />
       </footer>
     </div>
