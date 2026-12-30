@@ -2,6 +2,7 @@ import type { ProtocolContentData } from "@/data/protocolContent";
 
 export type CmsTabId =
   | "overview"
+  | "verification"
   | "visibility"
   | "site"
   | "hero"

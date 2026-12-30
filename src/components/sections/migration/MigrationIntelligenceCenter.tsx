@@ -1,6 +1,16 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Info, RotateCcw, Shield } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Info,
+  Loader2,
+  Lock,
+  RotateCcw,
+  Shield,
+} from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import MaskedLineReveal from "@/components/animation/MaskedLineReveal";
@@ -8,10 +18,20 @@ import { useKitMotion } from "@/components/kit/kitMotion";
 import NickhoOdometer from "@/components/kit/NickhoOdometer";
 import NickhoRollLabel from "@/components/kit/NickhoRollLabel";
 import { useSiteForm } from "@/components/kit/submitForm";
+import { useProtocolContent } from "@/context/useProtocolContent";
+import {
+  CONSENT_STATEMENT_TEXT,
+  FORMULA_VERSION,
+  PRIVACY_VERSION,
+  TERMS_VERSION,
+  createIdempotencyKey,
+  formatDateTime,
+  saveMigrationRecord,
+  type MigrationConsentRecord,
+  type TierId,
+} from "@/utils/migrationLog";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
-
-type TierId = "regular" | "intermediate" | "advanced" | "elite";
 
 type TierDefinition = {
   id: TierId;
@@ -39,6 +59,11 @@ type BoundaryWarning = {
 };
 
 type CalculationResult = {
+  recordId: string;
+  savedAt: string;
+  deduplicated: boolean;
+  formulaVersion: string;
+  consent: MigrationConsentRecord;
   score: number;
   tier: TierDefinition;
   buildingTerm: number;
@@ -154,10 +179,27 @@ const MigrationIntelligenceCenter = ({
   const applicationRef = useRef<HTMLDivElement>(null);
   const appFormRef = useRef<HTMLFormElement>(null);
 
+  const { content } = useProtocolContent();
+  const termsHref =
+    content.siteSettings.termsHref && content.siteSettings.termsHref !== "#"
+      ? content.siteSettings.termsHref
+      : "/terms";
+  const privacyHref =
+    content.siteSettings.privacyHref && content.siteSettings.privacyHref !== "#"
+      ? content.siteSettings.privacyHref
+      : "/privacy";
+
   const [values, setValues] = useState<CalculatorValues>(INITIAL_CALC_VALUES);
+  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [savePhase, setSavePhase] = useState<"idle" | "saving" | "error">("idle");
+  const [saveError, setSaveError] = useState("");
   const [calcError, setCalcError] = useState<string>("");
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [mobileTab, setMobileTab] = useState<"calculator" | "application">("calculator");
+  const pendingSubmissionRef = useRef<{
+    idempotencyKey: string;
+    acceptedAt: string;
+  } | null>(null);
 
   const [appOriginState, setAppOriginState] = useState("");
   const [appUsername, setAppUsername] = useState("");
@@ -199,12 +241,13 @@ const MigrationIntelligenceCenter = ({
 
   const updateField = <K extends keyof CalculatorValues>(key: K, value: CalculatorValues[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
+    pendingSubmissionRef.current = null;
     if (calcError) setCalcError("");
+    if (saveError) setSaveError("");
+    if (savePhase === "error") setSavePhase("idle");
   };
 
-  const handleCalculate = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+  const executeSaveAndReveal = async () => {
     if (!values.originState) {
       setCalcError("Select your origin state (769–784, excluding 778).");
       return;
@@ -230,6 +273,13 @@ const MigrationIntelligenceCenter = ({
       return;
     }
 
+    if (!consentAccepted) {
+      setCalcError(
+        "Please accept the Terms and Conditions and Privacy Policy checkbox before calculating or saving your data.",
+      );
+      return;
+    }
+
     const buildingTerm = buildingPower * 0.06;
     const techTerm = techPower * 0.06;
     const heroTerm = heroPower * 1.2;
@@ -239,12 +289,89 @@ const MigrationIntelligenceCenter = ({
     const destroyerBonus = values.destroyerEx ? 43 : 0;
 
     // Exact formula: (Building Power + Tech Power) × 0.06 + Hero Power × 1.2 + Mod Vehicle Power × 1.1 - 45 + adjustments
-    const score = (buildingPower + techPower) * 0.06 + heroPower * 1.2 + modVehiclePower * 1.1 + baseOffset + t10Bonus + destroyerBonus;
+    const score =
+      (buildingPower + techPower) * 0.06 +
+      heroPower * 1.2 +
+      modVehiclePower * 1.1 +
+      baseOffset +
+      t10Bonus +
+      destroyerBonus;
     const tier = classifyTier(score);
     const boundaryWarning = findBoundaryWarning(score);
 
+    // Keep the exact same idempotency key & acceptance timestamp across retries of the same payload
+    if (!pendingSubmissionRef.current) {
+      pendingSubmissionRef.current = {
+        idempotencyKey: createIdempotencyKey(),
+        acceptedAt: new Date().toISOString(),
+      };
+    }
+
+    const { idempotencyKey, acceptedAt } = pendingSubmissionRef.current;
+    const consentRecord: MigrationConsentRecord = {
+      accepted: true,
+      acceptedAt,
+      termsVersion: TERMS_VERSION,
+      privacyVersion: PRIVACY_VERSION,
+      statementText: CONSENT_STATEMENT_TEXT,
+    };
+
+    // Hide any prior score while saving the new candidate record so scores are never shown before save confirmation
     setCalcError("");
+    setSaveError("");
+    setResult(null);
+    setSavePhase("saving");
+
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 54.99rem)").matches) {
+      requestAnimationFrame(() => {
+        resultRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      });
+    }
+
+    const saveRes = await saveMigrationRecord({
+      idempotencyKey,
+      originState: values.originState,
+      inGameUsername: username,
+      discordUsername: discord,
+      stats: {
+        buildingPower,
+        techPower,
+        heroPower,
+        modVehiclePower,
+        t10Unlocked: values.t10Unlocked,
+        destroyerEx: values.destroyerEx,
+      },
+      score,
+      tierId: tier.id,
+      tierName: tier.name,
+      passes: tier.passes,
+      breakdown: {
+        buildingTerm,
+        techTerm,
+        heroTerm,
+        modVehicleTerm,
+        baseOffset,
+        t10Bonus,
+        destroyerBonus,
+      },
+      formulaVersion: FORMULA_VERSION,
+      consent: consentRecord,
+    });
+
+    if (!saveRes.ok) {
+      setSavePhase("error");
+      setSaveError(saveRes.error);
+      return;
+    }
+
+    setSavePhase("idle");
+    pendingSubmissionRef.current = null;
     setResult({
+      recordId: saveRes.record.id,
+      savedAt: saveRes.record.updatedAt,
+      deduplicated: saveRes.deduplicated,
+      formulaVersion: saveRes.record.formulaVersion,
+      consent: saveRes.record.consent,
       score,
       tier,
       buildingTerm,
@@ -271,16 +398,19 @@ const MigrationIntelligenceCenter = ({
     setAppOriginState(values.originState);
     setAppUsername(username);
     setAppDiscord(discord);
+  };
 
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 54.99rem)").matches) {
-      requestAnimationFrame(() => {
-        resultRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      });
-    }
+  const handleCalculate = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void executeSaveAndReveal();
   };
 
   const handleReset = () => {
     setValues(INITIAL_CALC_VALUES);
+    setConsentAccepted(false);
+    pendingSubmissionRef.current = null;
+    setSavePhase("idle");
+    setSaveError("");
     setCalcError("");
     setResult(null);
   };
@@ -621,6 +751,58 @@ const MigrationIntelligenceCenter = ({
                 </div>
               </div>
 
+              {/* Mandatory consent */}
+              <div className="flex flex-col gap-2.5 rounded-[var(--radius)] border border-foreground/15 bg-background/40 p-4">
+                <label
+                  htmlFor={`${id}-consent`}
+                  className="flex cursor-pointer items-start gap-3 text-[length:var(--text-small)] leading-[1.5] text-foreground/90"
+                >
+                  <input
+                    id={`${id}-consent`}
+                    name="consentAccepted"
+                    type="checkbox"
+                    required
+                    checked={consentAccepted}
+                    onChange={(e) => {
+                      setConsentAccepted(e.target.checked);
+                      if (calcError) setCalcError("");
+                    }}
+                    className="mt-1 size-4 shrink-0 cursor-pointer accent-accent"
+                  />
+                  <span>
+                    I agree to the{" "}
+                    <a
+                      href={termsHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-accent underline underline-offset-4 hover:opacity-85"
+                    >
+                      Terms and Conditions
+                    </a>{" "}
+                    and{" "}
+                    <a
+                      href={privacyHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-accent underline underline-offset-4 hover:opacity-85"
+                    >
+                      Privacy Policy
+                    </a>
+                    . I understand that my account information will be stored by PROTOCOL 778 for migration assessment and recruitment purposes.{" "}
+                    <span className="font-bold text-accent">*</span>
+                  </span>
+                </label>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-7 text-[0.72rem] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <Lock className="size-3 shrink-0 text-accent" aria-hidden="true" />
+                    <span>Required before score reveal</span>
+                  </span>
+                  <span className="tabular-nums">
+                    Terms v{TERMS_VERSION} · Privacy v{PRIVACY_VERSION} · Formula {FORMULA_VERSION}
+                  </span>
+                </div>
+              </div>
+
               {calcError && (
                 <div role="alert" className="flex items-start gap-3 rounded-[var(--radius)] border border-destructive/50 bg-destructive/10 px-4 py-3 text-[length:var(--text-small)] text-foreground">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
@@ -628,19 +810,56 @@ const MigrationIntelligenceCenter = ({
                 </div>
               )}
 
+              {saveError && savePhase === "error" && (
+                <div role="alert" className="flex flex-col gap-3 rounded-[var(--radius)] border border-destructive/50 bg-destructive/10 px-4 py-3 text-[length:var(--text-small)] text-foreground sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+                    <p className="leading-[1.4]">
+                      {saveError} Your Migration Score stays hidden until the record is saved.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void executeSaveAndReveal()}
+                    className="btn-secondary min-h-[40px] shrink-0 px-3 text-[0.75rem]"
+                  >
+                    <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>Retry Save</span>
+                  </button>
+                </div>
+              )}
+
               <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
-                <button type="submit" className="btn-primary group min-h-[52px] w-full sm:w-auto sm:flex-1">
-                  <NickhoRollLabel text="Calculate my migration tier" />
+                <button
+                  type="submit"
+                  disabled={savePhase === "saving"}
+                  className={cn(
+                    "btn-primary group min-h-[52px] w-full sm:w-auto sm:flex-1",
+                    (!consentAccepted || savePhase === "saving") && "opacity-75",
+                  )}
+                >
+                  {savePhase === "saving" ? (
+                    <>
+                      <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+                      <span>Saving candidate record...</span>
+                    </>
+                  ) : (
+                    <NickhoRollLabel text="Calculate my migration tier" />
+                  )}
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
+                  disabled={savePhase === "saving"}
                   className="btn-secondary group min-h-[52px] w-full sm:w-auto"
                 >
                   <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
                   <NickhoRollLabel text="Reset" />
                 </button>
               </div>
+              <p className="text-[0.74rem] leading-[1.45] text-muted-foreground">
+                Your data is saved before the Migration Score is revealed. In this preview, records are stored locally in this browser and appear in the Admin Verification Log.
+              </p>
             </form>
 
             {/* Right: Live Intelligence Readout */}
@@ -652,15 +871,84 @@ const MigrationIntelligenceCenter = ({
               <div aria-hidden="true" className="absolute inset-x-0 -top-px hidden h-px bg-foreground/40 lg:block" />
 
               <AnimatePresence mode="wait">
-                {result ? (
+                {savePhase === "saving" ? (
                   <motion.div
-                    key={`result-${result.score.toFixed(2)}-${result.tier.id}`}
+                    key="saving"
+                    initial={reduce ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduce ? undefined : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.25 }}
+                    className="flex flex-1 flex-col items-center justify-center gap-4 py-12 text-center"
+                  >
+                    <div className="flex size-14 items-center justify-center rounded-full border border-accent/40 bg-accent/10">
+                      <Loader2 className="size-6 animate-spin text-accent" aria-hidden="true" />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <p className="text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">
+                        Recording submission
+                      </p>
+                      <h3 className="text-[length:var(--text-h3)] leading-[1.1]">
+                        Saving Before Reveal
+                      </h3>
+                      <p className="max-w-[30ch] text-pretty text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
+                        Storing your account statistics, consent timestamp, and policy versions before displaying your Migration Score.
+                      </p>
+                    </div>
+                  </motion.div>
+                ) : savePhase === "error" ? (
+                  <motion.div
+                    key="save-error"
+                    initial={reduce ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduce ? undefined : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.25 }}
+                    className="flex flex-1 flex-col items-center justify-center gap-4 py-12 text-center"
+                  >
+                    <div className="flex size-14 items-center justify-center rounded-full border border-destructive/50 bg-destructive/15">
+                      <AlertTriangle className="size-6 text-destructive" aria-hidden="true" />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <p className="text-[length:var(--text-small)] uppercase tracking-[0.08em] text-destructive">
+                        Save failed
+                      </p>
+                      <h3 className="text-[length:var(--text-h3)] leading-[1.1]">
+                        Score Locked Until Saved
+                      </h3>
+                      <p className="max-w-[34ch] text-pretty text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
+                        {saveError || "Your record could not be confirmed. Retry safely without creating duplicates."}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void executeSaveAndReveal()}
+                      className="btn-primary min-h-[46px] px-5 text-[0.85rem]"
+                    >
+                      <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
+                      <span>Retry Without Duplicate</span>
+                    </button>
+                  </motion.div>
+                ) : result ? (
+                  <motion.div
+                    key={`result-${result.recordId}-${result.score.toFixed(2)}-${result.tier.id}`}
                     initial={reduce ? false : { opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduce ? undefined : { opacity: 0, y: -8 }}
                     transition={{ duration: 0.35, ease: kit.ease }}
                     className="flex flex-col gap-6"
                   >
+                    <div className="flex items-start gap-2.5 rounded-[var(--radius)] border border-accent/45 bg-accent/10 px-3.5 py-2.5 text-[0.74rem] leading-[1.45] text-foreground">
+                      <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <p className="font-bold text-accent">
+                          Record Saved · {result.recordId}
+                          {result.deduplicated ? " (deduplicated)" : ""}
+                        </p>
+                        <p className="text-muted-foreground">
+                          Consent logged {formatDateTime(result.consent.acceptedAt)} · Terms v{result.consent.termsVersion} · Privacy v{result.consent.privacyVersion} · {result.formulaVersion}
+                        </p>
+                      </div>
+                    </div>
+
                     <div className="flex items-start justify-between gap-4 border-b border-foreground/10 pb-4">
                       <div>
                         <p className="text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">Calculated estimate</p>
@@ -880,6 +1168,12 @@ const MigrationIntelligenceCenter = ({
 
             <form ref={appFormRef} onSubmit={form.onSubmit} className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
               {form.honeypot}
+              <input type="hidden" name="verificationRecordId" value={result?.recordId ?? ""} />
+              <input type="hidden" name="formulaVersion" value={result?.formulaVersion ?? FORMULA_VERSION} />
+              <input type="hidden" name="consentAccepted" value={result ? "Yes" : "No"} />
+              <input type="hidden" name="consentAcceptedAt" value={result?.consent.acceptedAt ?? ""} />
+              <input type="hidden" name="termsVersion" value={result?.consent.termsVersion ?? TERMS_VERSION} />
+              <input type="hidden" name="privacyVersion" value={result?.consent.privacyVersion ?? PRIVACY_VERSION} />
               <input type="hidden" name="calculatedTier" value={result?.tier.name ?? "Not calculated"} />
               <input type="hidden" name="migrationScore" value={result ? result.score.toFixed(2) : ""} />
               <input type="hidden" name="migrationPasses" value={result ? String(result.tier.passes) : ""} />

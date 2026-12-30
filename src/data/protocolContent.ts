@@ -22,6 +22,7 @@ export type SiteSettingsContent = {
   discordHref: string;
   youtubeHref: string;
   footerCredit: string;
+  termsHref: string;
   privacyHref: string;
 };
 
@@ -277,7 +278,8 @@ export const SITE_SETTINGS: SiteSettingsContent = {
   youtubeHref: "#",
   footerCredit:
     "© 2026 PROTOCOL 778. State 778 community hub for Last Z: Survival. Not affiliated with the game developer.",
-  privacyHref: "#",
+  termsHref: "/terms",
+  privacyHref: "/privacy",
 };
 
 export const HERO_CONTENT: HeroSectionContent = {

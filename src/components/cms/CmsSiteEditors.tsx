@@ -219,12 +219,24 @@ export function SiteSettingsEditor({ onNotify }: { onNotify: NotifyFn }) {
           />
         </div>
         <div className="flex flex-col gap-1.5">
+          <label htmlFor="site-terms" className={LABEL_CLASS}>Terms and Conditions Link</label>
+          <input
+            id="site-terms"
+            type="text"
+            value={s.termsHref}
+            onChange={(e) => patch({ termsHref: e.target.value })}
+            placeholder="/terms"
+            className={FIELD_CLASS}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
           <label htmlFor="site-privacy" className={LABEL_CLASS}>Privacy Policy Link</label>
           <input
             id="site-privacy"
             type="text"
             value={s.privacyHref}
             onChange={(e) => patch({ privacyHref: e.target.value })}
+            placeholder="/privacy"
             className={FIELD_CLASS}
           />
         </div>
