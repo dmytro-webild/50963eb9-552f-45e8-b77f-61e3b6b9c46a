@@ -1,9 +1,9 @@
-export const TERMS_VERSION = "1.0";
-export const PRIVACY_VERSION = "1.0";
+export const TERMS_VERSION = "1.1";
+export const PRIVACY_VERSION = "1.1";
 export const FORMULA_VERSION = "S1-S2-EMPIRICAL-v1.0";
 
 export const CONSENT_STATEMENT_TEXT =
-  "I agree to the Terms and Conditions and Privacy Policy. I understand that my account information will be stored by PROTOCOL 778 for migration assessment and recruitment purposes.";
+  "I agree to the Terms and Conditions and Privacy Policy.";
 
 export const MIGRATION_LOG_STORAGE_KEY = "protocol778:migration-log:v1";
 export const MIGRATION_LOG_EVENT = "protocol778:migration-log-updated";

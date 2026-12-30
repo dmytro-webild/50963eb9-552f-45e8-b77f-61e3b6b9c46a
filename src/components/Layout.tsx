@@ -43,10 +43,18 @@ export default function Layout() {
         ...(sectionVisibility.recruitmentDirectory ? [{ text: "Alliance Contacts", href: anchor("#recruitment") }] : []),
         ...(sectionVisibility.migrationCenter ? [{ text: "Apply Now", href: anchor("#migration-application") }] : []),
         ...(sectionVisibility.contactCard ? [{ text: "Contact", href: anchor("#contact") }] : []),
-        { text: "Content Manager", href: "/admin" },
       ],
     },
   ].filter((col) => col.links.length > 0);
+
+  const socials = [
+    ...(siteSettings.discordHref && siteSettings.discordHref !== "#"
+      ? [{ text: "Discord", href: siteSettings.discordHref }]
+      : []),
+    ...(siteSettings.youtubeHref && siteSettings.youtubeHref !== "#"
+      ? [{ text: "YouTube", href: siteSettings.youtubeHref }]
+      : []),
+  ];
 
   return (
     <div className="relative isolate min-h-svh flex flex-col bg-background text-foreground" data-button="outline" data-card="rule" data-pattern="rails">
@@ -60,16 +68,7 @@ export default function Layout() {
               ? anchor(siteSettings.navCtaHref)
               : siteSettings.navCtaHref,
           }}
-          socials={[
-            {
-              text: "Discord",
-              href: siteSettings.discordHref || "#",
-            },
-            {
-              text: "YouTube",
-              href: siteSettings.youtubeHref || "#",
-            },
-          ]}
+          socials={socials}
           logoSrc={siteSettings.logoSrc}
         />
       </header>

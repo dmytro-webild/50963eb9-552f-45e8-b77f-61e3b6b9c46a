@@ -21,8 +21,6 @@ type AllianceRecruitmentContactProps = {
 
 type FilterValue = "All" | "Featured" | RecruitmentStatus;
 
-const FILTER_OPTIONS: FilterValue[] = ["All", "Featured", "Open", "Selective", "Pending"];
-
 const STATUS_STYLE: Record<RecruitmentStatus, string> = {
   Open: "border-accent/50 bg-accent/15 text-accent",
   Selective: "border-foreground/30 bg-foreground/10 text-foreground",
@@ -30,9 +28,9 @@ const STATUS_STYLE: Record<RecruitmentStatus, string> = {
 };
 
 const AllianceRecruitmentContact = ({
-  eyebrow = "Central Recruitment Contact",
+  eyebrow = "Alliance Recruitment",
   title = "Find Your Alliance in 778",
-  subtitle = "Browse our active alliance profiles, match your timezone and event tempo, or select a roster below to pre-fill your migration application.",
+  subtitle = "Browse our active alliance profiles, match your timezone and event tempo, or select a roster below to pre-fill your application.",
   contacts,
   ariaLabel,
   className,
@@ -42,10 +40,20 @@ const AllianceRecruitmentContact = ({
   const [filter, setFilter] = useState<FilterValue>("All");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  const filterOptions: FilterValue[] = [
+    "All",
+    ...(contacts.some((c) => c.featured) ? (["Featured"] as FilterValue[]) : []),
+    ...(["Open", "Selective", "Pending"] as RecruitmentStatus[]).filter((status) =>
+      contacts.some((c) => c.status === status),
+    ),
+  ];
+
+  const activeFilter = filterOptions.includes(filter) ? filter : "All";
+
   const visibleContacts = contacts.filter((contact) => {
-    if (filter === "All") return true;
-    if (filter === "Featured") return contact.featured;
-    return contact.status === filter;
+    if (activeFilter === "All") return true;
+    if (activeFilter === "Featured") return contact.featured;
+    return contact.status === activeFilter;
   });
 
   const handleCopy = async (contact: AllianceContact) => {
@@ -97,8 +105,8 @@ const AllianceRecruitmentContact = ({
 
         {/* Filter pills */}
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter alliance contacts">
-          {FILTER_OPTIONS.map((option) => {
-            const active = filter === option;
+          {filterOptions.map((option) => {
+            const active = activeFilter === option;
             return (
               <button
                 key={option}
@@ -121,10 +129,10 @@ const AllianceRecruitmentContact = ({
         {visibleContacts.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-4 rounded-[var(--radius-card)] border border-dashed border-foreground/25 bg-muted/20 px-6 py-12 text-center">
             <p className="font-[family-name:var(--font-heading)] text-[length:var(--text-h3)] uppercase leading-[1.1] text-foreground">
-              No {filter} Alliances Listed
+              No {activeFilter} Alliances Listed
             </p>
             <p className="max-w-[38ch] text-pretty text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
-              There are currently no alliance contacts matching the &ldquo;{filter}&rdquo; status. Choose another filter or view all configured contacts.
+              There are currently no alliance contacts matching the &ldquo;{activeFilter}&rdquo; status. Choose another filter or view all configured contacts.
             </p>
             <button
               type="button"
@@ -142,11 +150,13 @@ const AllianceRecruitmentContact = ({
               !contact.isPlaceholder && (contact.allianceCode === "OPEN" && !contact.contactHref || contact.contactHref === "#migration-application");
             const showExternalLink = !contact.isPlaceholder && Boolean(contact.contactHref) && !isInPageHref;
             const showInPageLink = !contact.isPlaceholder && isInPageHref && !isFormAction;
+            const isInstructionalHandle = /^request\s+/i.test(contact.contactHandle.trim());
             const showCopyButton =
               !contact.isPlaceholder &&
               !contact.contactHref &&
               contact.allianceCode !== "OPEN" &&
-              contact.contactHandle.trim().length > 0;
+              contact.contactHandle.trim().length > 0 &&
+              !isInstructionalHandle;
 
             return (
             <motion.li
@@ -260,7 +270,7 @@ const AllianceRecruitmentContact = ({
         )}
 
         <p className="border-t border-foreground/10 pt-5 text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
-          Select an alliance above to pre-fill your migration application, or connect with alliance coordinators through our Discord intake once your tier is calculated. Moving with a group? Use the general inquiry form below so leadership can align seats together.
+          Select an alliance above to pre-fill your inquiry, or reach out using the form below. Moving with a group? Mention your squad size and preferred timezones so leadership can align seats together.
         </p>
       </div>
     </section>

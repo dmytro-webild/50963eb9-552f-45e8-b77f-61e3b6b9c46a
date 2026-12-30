@@ -2,9 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "rea
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   AlertTriangle,
-  Check,
   ChevronDown,
-  ChevronRight,
   Info,
   Loader2,
   Lock,
@@ -25,7 +23,6 @@ import {
   PRIVACY_VERSION,
   TERMS_VERSION,
   createIdempotencyKey,
-  formatDateTime,
   saveMigrationRecord,
   type MigrationConsentRecord,
   type TierId,
@@ -152,23 +149,14 @@ function parsePowerField(raw: string): number | null {
   return parsed;
 }
 
-function formatMillions(value: number): string {
-  return `${value >= 0 ? "" : "-"}${Math.abs(value).toFixed(2)}M`;
-}
-
-function formatSignedTerm(value: number): string {
-  const sign = value >= 0 ? "+" : "-";
-  return `${sign}${Math.abs(value).toFixed(2)}M`;
-}
-
 function scoreToPercent(score: number): number {
   const maxScale = 120;
   return Math.max(0, Math.min(100, (score / maxScale) * 100));
 }
 
 const MigrationIntelligenceCenter = ({
-  title = "Migration Intelligence Center",
-  subtitle = "Estimate your S1–S2 migration tier using the exact power formula, check boundary proximity, and send your State 778 application.",
+  title = "Migration Tier Calculator",
+  subtitle = "Enter your account stats below to check your estimated S1–S2 migration score and pass bracket.",
   ariaLabel,
   className,
 }: MigrationIntelligenceCenterProps) => {
@@ -275,7 +263,7 @@ const MigrationIntelligenceCenter = ({
 
     if (!consentAccepted) {
       setCalcError(
-        "Please accept the Terms and Conditions and Privacy Policy checkbox before calculating or saving your data.",
+        "Please agree to the Terms and Conditions and Privacy Policy before calculating your migration score.",
       );
       return;
     }
@@ -394,10 +382,6 @@ const MigrationIntelligenceCenter = ({
         destroyerEx: values.destroyerEx,
       },
     });
-
-    setAppOriginState(values.originState);
-    setAppUsername(username);
-    setAppDiscord(discord);
   };
 
   const handleCalculate = (event: FormEvent<HTMLFormElement>) => {
@@ -413,13 +397,6 @@ const MigrationIntelligenceCenter = ({
     setSaveError("");
     setCalcError("");
     setResult(null);
-  };
-
-  const handleProceedToApplication = () => {
-    setMobileTab("application");
-    requestAnimationFrame(() => {
-      applicationRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    });
   };
 
   const activeTierIndex = useMemo(() => {
@@ -448,7 +425,7 @@ const MigrationIntelligenceCenter = ({
         <div className="mx-auto flex max-w-[48rem] flex-col items-center gap-4 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-accent/55 bg-accent/15 px-4 py-1.5 text-[length:var(--text-small)] font-bold uppercase tracking-[0.08em] text-accent">
             <Shield className="size-3.5 shrink-0" aria-hidden="true" />
-            <p className="leading-none">State 778 · First Migration Estimator</p>
+            <p className="leading-none">State 778 · Migration Score Estimator</p>
           </div>
           <MaskedLineReveal
             tag="h2"
@@ -461,27 +438,6 @@ const MigrationIntelligenceCenter = ({
           />
           <p className="max-w-[38rem] text-pretty text-[length:var(--text-body)] leading-[1.55] text-muted-foreground">{subtitle}</p>
         </div>
-
-        <ul className="mx-auto mt-7 grid max-w-[54rem] grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
-          <li className="flex flex-col items-center justify-center rounded-[var(--radius)] border border-foreground/15 bg-muted/50 px-4 py-3 text-center">
-            <span className="font-[family-name:var(--font-heading)] text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">
-              10 · 15 · 20 · 50 Passes
-            </span>
-            <span className="mt-0.5 text-[0.78rem] text-muted-foreground">Instant S1–S2 bracket estimate</span>
-          </li>
-          <li className="flex flex-col items-center justify-center rounded-[var(--radius)] border border-foreground/15 bg-muted/50 px-4 py-3 text-center">
-            <span className="font-[family-name:var(--font-heading)] text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">
-              ±5M Boundary Alert
-            </span>
-            <span className="mt-0.5 text-[0.78rem] text-muted-foreground">Check risk before spending passes</span>
-          </li>
-          <li className="flex flex-col items-center justify-center rounded-[var(--radius)] border border-foreground/15 bg-muted/50 px-4 py-3 text-center">
-            <span className="font-[family-name:var(--font-heading)] text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">
-              Direct First-Wave Intake
-            </span>
-            <span className="mt-0.5 text-[0.78rem] text-muted-foreground">Score attaches straight to application</span>
-          </li>
-        </ul>
 
         {/* Mobile / tablet tab switcher */}
         <div className="mt-8 grid grid-cols-2 gap-2 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/60 p-1.5 lg:hidden" role="tablist" aria-label="Migration center views">
@@ -512,16 +468,6 @@ const MigrationIntelligenceCenter = ({
             )}
           >
             <span>02 Application</span>
-            {result && (
-              <span
-                className={cn(
-                  "shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 font-sans text-[0.7rem] font-bold normal-case tabular-nums",
-                  mobileTab === "application" ? "bg-accent-foreground/15 text-accent-foreground" : "bg-accent/20 text-accent",
-                )}
-              >
-                {result.tier.passes} passes
-              </span>
-            )}
           </button>
         </div>
 
@@ -715,7 +661,7 @@ const MigrationIntelligenceCenter = ({
                 <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
                   <div className="flex flex-col gap-2">
                     <span id={`${id}-t10-label`} className={LABEL_CLASS}>
-                      T10 unlocked <span className="font-normal text-muted-foreground">(+16M)</span>
+                      T10 unlocked
                     </span>
                     <div role="group" aria-labelledby={`${id}-t10-label`} className="grid grid-cols-2 gap-2">
                       <button
@@ -749,7 +695,7 @@ const MigrationIntelligenceCenter = ({
 
                   <div className="flex flex-col gap-2">
                     <span id={`${id}-destroyer-label`} className={LABEL_CLASS}>
-                      Destroyer EX <span className="font-normal text-muted-foreground">(+43M)</span>
+                      Destroyer EX
                     </span>
                     <div role="group" aria-labelledby={`${id}-destroyer-label`} className="grid grid-cols-2 gap-2">
                       <button
@@ -784,7 +730,7 @@ const MigrationIntelligenceCenter = ({
               </div>
 
               {/* Mandatory consent */}
-              <div className="flex flex-col gap-2.5 rounded-[var(--radius)] border border-foreground/15 bg-background/40 p-4">
+              <div className="flex flex-col gap-2 rounded-[var(--radius)] border border-foreground/15 bg-background/40 p-4">
                 <label
                   htmlFor={`${id}-consent`}
                   className="flex cursor-pointer items-start gap-3 text-[length:var(--text-small)] leading-[1.5] text-foreground/90"
@@ -820,17 +766,13 @@ const MigrationIntelligenceCenter = ({
                     >
                       Privacy Policy
                     </a>
-                    . I understand that my account information will be stored by PROTOCOL 778 for migration assessment and recruitment purposes.{" "}
-                    <span className="font-bold text-accent">*</span>
+                    . <span className="font-bold text-accent">*</span>
                   </span>
                 </label>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-7 text-[0.72rem] text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
                     <Lock className="size-3 shrink-0 text-accent" aria-hidden="true" />
-                    <span>Required before score reveal</span>
-                  </span>
-                  <span className="tabular-nums">
-                    Terms v{TERMS_VERSION} · Privacy v{PRIVACY_VERSION} · Formula {FORMULA_VERSION}
+                    <span>Required to calculate</span>
                   </span>
                 </div>
               </div>
@@ -847,7 +789,7 @@ const MigrationIntelligenceCenter = ({
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
                     <p className="leading-[1.4]">
-                      {saveError} Your Migration Score stays hidden until the record is saved.
+                      {saveError} Please try again.
                     </p>
                   </div>
                   <button
@@ -856,7 +798,7 @@ const MigrationIntelligenceCenter = ({
                     className="btn-secondary min-h-[40px] shrink-0 px-3 text-[0.75rem]"
                   >
                     <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>Retry Save</span>
+                    <span>Retry</span>
                   </button>
                 </div>
               )}
@@ -873,10 +815,10 @@ const MigrationIntelligenceCenter = ({
                   {savePhase === "saving" ? (
                     <>
                       <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
-                      <span>Saving candidate record...</span>
+                      <span>Calculating...</span>
                     </>
                   ) : (
-                    <NickhoRollLabel text="Calculate my migration tier" />
+                    <NickhoRollLabel text="Calculate my migration score" />
                   )}
                 </button>
                 <button
@@ -890,7 +832,7 @@ const MigrationIntelligenceCenter = ({
                 </button>
               </div>
               <p className="text-[0.74rem] leading-[1.45] text-muted-foreground">
-                Your data is saved before the Migration Score is revealed. In this preview, records are stored locally in this browser and appear in the Admin Verification Log.
+                Enter your current power stats in millions. Always verify your final pass cost in game before migrating.
               </p>
             </form>
 
@@ -917,13 +859,13 @@ const MigrationIntelligenceCenter = ({
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <p className="text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">
-                        Recording submission
+                        Calculating
                       </p>
                       <h3 className="text-[length:var(--text-h3)] leading-[1.1]">
-                        Saving Before Reveal
+                        Estimating Your Score
                       </h3>
                       <p className="max-w-[30ch] text-pretty text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
-                        Storing your account statistics, consent timestamp, and policy versions before displaying your Migration Score.
+                        Processing your account stats to show your migration score.
                       </p>
                     </div>
                   </motion.div>
@@ -941,13 +883,13 @@ const MigrationIntelligenceCenter = ({
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <p className="text-[length:var(--text-small)] uppercase tracking-[0.08em] text-destructive">
-                        Save failed
+                        Something went wrong
                       </p>
                       <h3 className="text-[length:var(--text-h3)] leading-[1.1]">
-                        Score Locked Until Saved
+                        Could Not Calculate Score
                       </h3>
                       <p className="max-w-[34ch] text-pretty text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
-                        {saveError || "Your record could not be confirmed. Retry safely without creating duplicates."}
+                        {saveError || "Please try again in a moment."}
                       </p>
                     </div>
                     <button
@@ -956,7 +898,7 @@ const MigrationIntelligenceCenter = ({
                       className="btn-primary min-h-[46px] px-5 text-[0.85rem]"
                     >
                       <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
-                      <span>Retry Without Duplicate</span>
+                      <span>Try Again</span>
                     </button>
                   </motion.div>
                 ) : result ? (
@@ -968,22 +910,9 @@ const MigrationIntelligenceCenter = ({
                     transition={{ duration: 0.35, ease: kit.ease }}
                     className="flex flex-col gap-6"
                   >
-                    <div className="flex items-start gap-2.5 rounded-[var(--radius)] border border-accent/45 bg-accent/10 px-3.5 py-2.5 text-[0.74rem] leading-[1.45] text-foreground">
-                      <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-                      <div className="min-w-0">
-                        <p className="font-bold text-accent">
-                          Record Saved · {result.recordId}
-                          {result.deduplicated ? " (deduplicated)" : ""}
-                        </p>
-                        <p className="text-muted-foreground">
-                          Consent logged {formatDateTime(result.consent.acceptedAt)} · Terms v{result.consent.termsVersion} · Privacy v{result.consent.privacyVersion} · {result.formulaVersion}
-                        </p>
-                      </div>
-                    </div>
-
                     <div className="flex items-start justify-between gap-4 border-b border-foreground/10 pb-4">
                       <div>
-                        <p className="text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">Calculated estimate</p>
+                        <p className="text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">Estimated result</p>
                         <h3 className="mt-1 text-[length:var(--text-h2)] leading-[1] text-foreground">{result.tier.name} Tier</h3>
                         <p className="mt-1 text-[length:var(--text-small)] text-muted-foreground">
                           State {result.snapshot.originState} · {result.snapshot.inGameUsername}
@@ -1034,48 +963,6 @@ const MigrationIntelligenceCenter = ({
                         <span className="absolute left-[83.33%] top-0 -translate-x-1/2 whitespace-nowrap">100M+</span>
                       </div>
                     </div>
-
-                    {/* Boundary Warning (within 5M) */}
-                    {result.boundaryWarning && (
-                      <div role="status" className="flex items-start gap-3 rounded-[var(--radius)] border border-accent/60 bg-accent/10 px-4 py-3 text-[length:var(--text-small)] text-foreground">
-                        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-                        <div className="flex flex-col gap-1">
-                          <p className="font-bold leading-[1.3]">Near tier boundary</p>
-                          <p className="leading-[1.4] text-foreground/85">
-                            Your estimate is <span className="font-bold tabular-nums">{result.boundaryWarning.distance.toFixed(2)}M</span> from the{" "}
-                            {result.boundaryWarning.label} threshold. Your calculated tier remains <span className="font-bold">{result.tier.name}</span> ({result.tier.passes} passes).
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Exact Formula Breakdown */}
-                    <div className="flex flex-col gap-2 border-t border-foreground/10 pt-4 text-[length:var(--text-small)]">
-                      <p className="uppercase tracking-[0.06em] text-muted-foreground">Formula breakdown</p>
-                      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 tabular-nums">
-                        <dt className="text-muted-foreground">Building × 0.06</dt>
-                        <dd className="text-right text-foreground">{formatSignedTerm(result.buildingTerm)}</dd>
-                        <dt className="text-muted-foreground">Tech × 0.06</dt>
-                        <dd className="text-right text-foreground">{formatSignedTerm(result.techTerm)}</dd>
-                        <dt className="text-muted-foreground">Hero × 1.2</dt>
-                        <dd className="text-right text-foreground">{formatSignedTerm(result.heroTerm)}</dd>
-                        <dt className="text-muted-foreground">Mod Vehicle × 1.1</dt>
-                        <dd className="text-right text-foreground">{formatSignedTerm(result.modVehicleTerm)}</dd>
-                        <dt className="text-muted-foreground">Base offset</dt>
-                        <dd className="text-right text-foreground">{formatSignedTerm(result.baseOffset)}</dd>
-                        <dt className="text-muted-foreground">T10 unlocked</dt>
-                        <dd className="text-right text-foreground">{result.t10Bonus > 0 ? `+${result.t10Bonus.toFixed(2)}M` : "0.00M"}</dd>
-                        <dt className="text-muted-foreground">Destroyer EX</dt>
-                        <dd className="text-right text-foreground">{result.destroyerBonus > 0 ? `+${result.destroyerBonus.toFixed(2)}M` : "0.00M"}</dd>
-                        <dt className="border-t border-foreground/15 pt-1.5 font-bold text-foreground">Total Migration Score</dt>
-                        <dd className="border-t border-foreground/15 pt-1.5 text-right font-bold text-accent">{formatMillions(result.score)}</dd>
-                      </dl>
-                    </div>
-
-                    <button type="button" onClick={handleProceedToApplication} className="btn-primary group min-h-[52px] w-full">
-                      <NickhoRollLabel text="Continue to application" />
-                      <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
-                    </button>
                   </motion.div>
                 ) : (
                   <motion.div
@@ -1087,10 +974,10 @@ const MigrationIntelligenceCenter = ({
                     className="flex flex-col gap-6"
                   >
                     <div>
-                      <p className="text-[length:var(--text-small)] uppercase tracking-[0.08em] text-muted-foreground">Readout awaiting input</p>
-                      <h3 className="mt-1 text-[length:var(--text-h3)] leading-[1.1]">S1–S2 Tier Classification</h3>
+                      <p className="text-[length:var(--text-small)] uppercase tracking-[0.08em] text-muted-foreground">Ready to calculate</p>
+                      <h3 className="mt-1 text-[length:var(--text-h3)] leading-[1.1]">Your Migration Score</h3>
                       <p className="mt-2 text-pretty text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
-                        Fill in your origin state, contact handles, and power values in millions, then select <span className="text-foreground">Calculate my migration tier</span>.
+                        Fill in your account stats on the left, then select <span className="text-foreground">Calculate my migration score</span>.
                       </p>
                     </div>
 
@@ -1139,7 +1026,7 @@ const MigrationIntelligenceCenter = ({
                 <div className="flex items-start gap-2.5 border-t border-foreground/10 pt-4 text-[length:var(--text-small)] leading-[1.45] text-muted-foreground">
                   <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
                   <p>
-                    This is an empirical estimate, not an official game formula. The in-game result is authoritative.
+                    Estimate only. The official in-game result is always authoritative.
                   </p>
                 </div>
               </div>
@@ -1171,27 +1058,12 @@ const MigrationIntelligenceCenter = ({
                 <h3 className="mt-1 text-[length:var(--text-h2)] leading-[1.05]">Migration Application</h3>
               </div>
               <p className="max-w-[28em] text-pretty text-[length:var(--text-body)] leading-[1.5] text-muted-foreground">
-                Send your migration request to State 778 coordinators. Calculated tier details attach automatically when you run the calculator above.
+                Ready to join State 778? Send your details below so coordinators can match you with an alliance that fits your timezone.
               </p>
 
-              {result ? (
-                <div className="mt-2 flex flex-col gap-2 rounded-[var(--radius)] border border-accent/40 bg-accent/10 p-4 text-[length:var(--text-small)]">
-                  <div className="flex items-center gap-2 font-bold text-accent">
-                    <Check className="size-4 shrink-0" aria-hidden="true" />
-                    <span>Calculator snapshot attached</span>
-                  </div>
-                  <p className="leading-[1.4] text-foreground tabular-nums">
-                    {result.tier.name} Tier · {result.tier.passes} Passes · Score {formatMillions(result.score)}
-                  </p>
-                  <p className="text-muted-foreground">
-                    State {result.snapshot.originState} · {result.snapshot.inGameUsername} ({result.snapshot.discordUsername})
-                  </p>
-                </div>
-              ) : (
-                <div className="mt-2 rounded-[var(--radius)] border border-foreground/15 px-4 py-3 text-[length:var(--text-small)] leading-[1.45] text-muted-foreground">
-                  Tip: run the Migration Tier Calculator first to auto-fill your origin state, handles, score, and estimated passes.
-                </div>
-              )}
+              <div className="mt-2 rounded-[var(--radius)] border border-foreground/15 px-4 py-3 text-[length:var(--text-small)] leading-[1.45] text-muted-foreground">
+                Fill in your origin state, in-game nickname, Discord handle, and preferred alliance to get started.
+              </div>
 
               <p className="mt-auto pt-2 text-[length:var(--text-small)] leading-[1.45] text-muted-foreground">
                 State 778 coordinators review each submission and follow up via Discord.
