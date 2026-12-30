@@ -3,6 +3,7 @@ import StatementHighlightQuote from "@/components/sections/statement/StatementHi
 import FeaturesRideAlongRows from "@/components/sections/features/FeaturesRideAlongRows";
 import GalleryRadialArc from "@/components/sections/gallery/GalleryRadialArc";
 import PricingLineColumns from "@/components/sections/pricing/PricingLineColumns";
+import MigrationIntelligenceCenter from "@/components/sections/migration/MigrationIntelligenceCenter";
 import MetricsOdometerColumns from "@/components/sections/metrics/MetricsOdometerColumns";
 import ContactGhostWordCard from "@/components/sections/contact/ContactGhostWordCard";
 
@@ -231,6 +232,10 @@ export default function HomePage() {
             }
           ]}
         />
+      </div>
+
+      <div id="migration-center" data-webild-section="MigrationIntelligenceCenter" data-webild-section-id="MigrationIntelligenceCenter-1" data-section="migration-center">
+        <MigrationIntelligenceCenter />
       </div>
 
       <div id="metrics-odometer-columns" data-webild-section="MetricsOdometerColumns" data-webild-section-id="MetricsOdometerColumns-1" data-section="metrics-odometer-columns">

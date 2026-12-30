@@ -30,6 +30,10 @@ export default function Layout() {
               href: "#pricing-line-columns"
             },
             {
+              name: "Calculator",
+              href: "#migration-center"
+            },
+            {
               name: "Contact",
               href: "#contact"
             }
@@ -75,7 +79,7 @@ export default function Layout() {
                 },
                 {
                   text: "Migration Center",
-                  href: "#services"
+                  href: "#migration-center"
                 }
               ]
             },
