@@ -61,6 +61,7 @@ import {
   RecruitmentEditor,
   StoriesEditor,
 } from "@/components/cms/CmsCommunityEditors";
+import { CmsTestimonialsAlliancesStudio } from "@/components/cms/CmsTestimonialsAlliancesStudio";
 import { cn, formatRelativeTime } from "@/components/cms/cmsStyles";
 import type { SectionVisibility } from "@/data/protocolContent";
 
@@ -87,10 +88,11 @@ const NAV_ENTRIES: NavEntry[] = [
   { id: "gallery", label: "Alliances Gallery", group: "Site & Sections", icon: LayoutGrid, visibilityKey: "alliancesGallery" },
   { id: "tiers", label: "Tier Reference", group: "Site & Sections", icon: Layers, visibilityKey: "tierReference" },
   { id: "migration", label: "Migration Center", group: "Site & Sections", icon: Calculator, visibilityKey: "migrationCenter" },
+  { id: "testimonials-alliances", label: "Testimonials & Alliances", group: "Site & Sections", icon: MessageSquareQuote },
   { id: "stories", label: "Testimonials", group: "Site & Sections", icon: MessageSquareQuote, visibilityKey: "playerStories" },
   { id: "metrics", label: "Metrics", group: "Site & Sections", icon: BarChart3, visibilityKey: "metricsOverview" },
   { id: "faq", label: "FAQ Guide", group: "Site & Sections", icon: BookOpen, visibilityKey: "faqGuide" },
-  { id: "recruitment", label: "Recruitment", group: "Site & Sections", icon: Radio, visibilityKey: "recruitmentDirectory" },
+  { id: "recruitment", label: "Alliances & Power", group: "Site & Sections", icon: Radio, visibilityKey: "recruitmentDirectory" },
   { id: "contact", label: "Contact Form", group: "Site & Sections", icon: Mail, visibilityKey: "contactCard" },
 ];
 
@@ -293,6 +295,8 @@ export default function AdminPage() {
         return <TierReferenceEditor onNotify={notify} />;
       case "migration":
         return <MigrationHeaderEditor onNotify={notify} />;
+      case "testimonials-alliances":
+        return <CmsTestimonialsAlliancesStudio onNotify={notify} focusItemId={focusItemId} />;
       case "stories":
         return <StoriesEditor onNotify={notify} focusItemId={focusItemId} />;
       case "metrics":

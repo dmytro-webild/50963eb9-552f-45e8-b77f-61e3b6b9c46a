@@ -1,11 +1,16 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowRight, Check, Copy, ExternalLink, Radio } from "lucide-react";
+import { ArrowDownUp, Shield, Trophy } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import MaskedLineReveal from "@/components/animation/MaskedLineReveal";
 import { useKitMotion } from "@/components/kit/kitMotion";
-import NickhoRollLabel from "@/components/kit/NickhoRollLabel";
+import { AllianceEmblem } from "@/components/sections/testimonials/AllianceEmblem";
+import {
+  formatGlobalPower,
+  formatGlobalPowerCompact,
+  getAllianceMeta,
+} from "@/components/sections/testimonials/allianceMeta";
 import type { AllianceContact, RecruitmentStatus } from "@/data/protocolContent";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
@@ -20,6 +25,7 @@ type AllianceRecruitmentContactProps = {
 };
 
 type FilterValue = "All" | "Featured" | RecruitmentStatus;
+type SortMode = "power-desc" | "power-asc" | "name";
 
 const STATUS_STYLE: Record<RecruitmentStatus, string> = {
   Open: "border-accent/50 bg-accent/15 text-accent",
@@ -28,9 +34,9 @@ const STATUS_STYLE: Record<RecruitmentStatus, string> = {
 };
 
 const AllianceRecruitmentContact = ({
-  eyebrow = "Alliance Recruitment",
+  eyebrow = "Alliance Directory",
   title = "Find Your Alliance in 778",
-  subtitle = "Browse our active alliance profiles, match your timezone and event tempo, or select a roster below to pre-fill your application.",
+  subtitle = "Compare active State 778 alliances by global power, focus, and current recruitment status.",
   contacts,
   ariaLabel,
   className,
@@ -38,43 +44,74 @@ const AllianceRecruitmentContact = ({
   const reduce = useReducedMotion();
   const kit = useKitMotion();
   const [filter, setFilter] = useState<FilterValue>("All");
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [sortMode, setSortMode] = useState<SortMode>("power-desc");
+
+  const alliances = useMemo(
+    () => contacts.filter((c) => c.allianceCode.trim().toUpperCase() !== "OPEN"),
+    [contacts],
+  );
 
   const filterOptions: FilterValue[] = [
     "All",
-    ...(contacts.some((c) => c.featured) ? (["Featured"] as FilterValue[]) : []),
+    ...(alliances.some((c) => c.featured) ? (["Featured"] as FilterValue[]) : []),
     ...(["Open", "Selective", "Pending"] as RecruitmentStatus[]).filter((status) =>
-      contacts.some((c) => c.status === status),
+      alliances.some((c) => c.status === status),
     ),
   ];
 
   const activeFilter = filterOptions.includes(filter) ? filter : "All";
 
-  const visibleContacts = contacts.filter((contact) => {
-    if (activeFilter === "All") return true;
-    if (activeFilter === "Featured") return contact.featured;
-    return contact.status === activeFilter;
-  });
-
-  const handleCopy = async (contact: AllianceContact) => {
-    try {
-      await navigator.clipboard.writeText(contact.contactHandle);
-      setCopiedId(contact.id);
-      window.setTimeout(() => setCopiedId((prev) => (prev === contact.id ? null : prev)), 2000);
-    } catch {
-      // Clipboard unavailable in restricted browser contexts
+  const { maxPower, totalPower, reportedPowerCount, openCount } = useMemo(() => {
+    let max = 0;
+    let total = 0;
+    let reported = 0;
+    let open = 0;
+    for (const item of alliances) {
+      const power = typeof item.globalPower === "number" && Number.isFinite(item.globalPower) && item.globalPower > 0 ? item.globalPower : 0;
+      if (power > max) max = power;
+      if (power > 0) reported += 1;
+      total += power;
+      if (item.status === "Open") open += 1;
     }
+    return { maxPower: max, totalPower: total, reportedPowerCount: reported, openCount: open };
+  }, [alliances]);
+
+  const rankedPowerMap = useMemo(() => {
+    const sorted = [...alliances].sort((a, b) => (b.globalPower ?? 0) - (a.globalPower ?? 0));
+    const map = new Map<string, number>();
+    sorted.forEach((item, idx) => map.set(item.id, idx + 1));
+    return map;
+  }, [alliances]);
+
+  const visibleAlliances = useMemo(() => {
+    const filtered = alliances.filter((item) => {
+      if (activeFilter === "All") return true;
+      if (activeFilter === "Featured") return item.featured;
+      return item.status === activeFilter;
+    });
+
+    return filtered.sort((a, b) => {
+      if (sortMode === "name") {
+        return a.allianceCode.localeCompare(b.allianceCode);
+      }
+      const pa = typeof a.globalPower === "number" && Number.isFinite(a.globalPower) ? a.globalPower : -1;
+      const pb = typeof b.globalPower === "number" && Number.isFinite(b.globalPower) ? b.globalPower : -1;
+      return sortMode === "power-desc" ? pb - pa : pa - pb;
+    });
+  }, [alliances, activeFilter, sortMode]);
+
+  const cycleSort = () => {
+    setSortMode((prev) =>
+      prev === "power-desc" ? "power-asc" : prev === "power-asc" ? "name" : "power-desc",
+    );
   };
 
-  const handleApplyWithAlliance = (contact: AllianceContact) => {
-    const preferredValue =
-      contact.allianceCode === "OPEN" ? "Open to recommendations" : contact.allianceName;
-    window.dispatchEvent(
-      new CustomEvent("protocol778:select-alliance", { detail: { alliance: preferredValue } }),
-    );
-    const target = document.getElementById("migration-application");
-    target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  };
+  const sortLabel =
+    sortMode === "power-desc"
+      ? "Power: High → Low"
+      : sortMode === "power-asc"
+        ? "Power: Low → High"
+        : "Sort: A → Z";
 
   return (
     <section
@@ -82,10 +119,11 @@ const AllianceRecruitmentContact = ({
       className={cn("relative overflow-x-clip bg-background py-[var(--section-space)] text-foreground", className)}
     >
       <div className="mx-auto flex w-[var(--container)] flex-col gap-[clamp(2rem,4vw,3.5rem)]">
+        {/* Section Header */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-4">
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-4 py-1.5 text-[length:var(--text-small)] uppercase tracking-[0.06em] text-accent">
-              <Radio className="size-3.5 shrink-0" aria-hidden="true" />
+              <Shield className="size-3.5 shrink-0" aria-hidden="true" />
               <span>{eyebrow}</span>
             </div>
             <MaskedLineReveal
@@ -103,36 +141,78 @@ const AllianceRecruitmentContact = ({
           </p>
         </div>
 
-        {/* Filter pills */}
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter alliance contacts">
-          {filterOptions.map((option) => {
-            const active = activeFilter === option;
-            return (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFilter(option)}
-                className={cn(
-                  "min-h-[44px] rounded-[var(--radius)] border px-4 text-[length:var(--text-small)] uppercase tracking-[0.04em] transition-colors duration-200",
-                  active
-                    ? "border-accent bg-accent font-bold text-accent-foreground"
-                    : "border-foreground/15 bg-muted/30 text-foreground/80 hover:border-accent/50 hover:text-foreground",
-                )}
-              >
-                {option}
-              </button>
-            );
-          })}
+        {/* Summary Metrics Bar */}
+        <div className="grid grid-cols-1 divide-y divide-foreground/12 border border-foreground/15 bg-muted/30 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="flex items-center justify-between gap-3 px-5 py-4 sm:flex-col sm:items-start sm:gap-1">
+            <p className="text-[0.7rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+              Listed Alliances
+            </p>
+            <p className="font-[family-name:var(--font-heading)] text-[length:var(--text-h2)] uppercase leading-none tabular-nums text-foreground">
+              {alliances.length}
+            </p>
+          </div>
+          <div className="flex items-center justify-between gap-3 px-5 py-4 sm:flex-col sm:items-start sm:gap-1">
+            <p className="text-[0.7rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+              Open Rosters
+            </p>
+            <p className="font-[family-name:var(--font-heading)] text-[length:var(--text-h2)] uppercase leading-none tabular-nums text-accent">
+              {openCount}
+            </p>
+          </div>
+          <div className="flex items-center justify-between gap-3 px-5 py-4 sm:flex-col sm:items-start sm:gap-1">
+            <p className="text-[0.7rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+              {reportedPowerCount > 0 && reportedPowerCount < alliances.length
+                ? `Reported Power (${reportedPowerCount}/${alliances.length})`
+                : "Combined Global Power"}
+            </p>
+            <p className="font-[family-name:var(--font-heading)] text-[length:var(--text-h2)] uppercase leading-none tabular-nums text-foreground">
+              {totalPower > 0 ? formatGlobalPowerCompact(totalPower) : "TBD"}
+            </p>
+          </div>
         </div>
 
-        {visibleContacts.length === 0 ? (
+        {/* Controls: Filter Pills + Sort */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter alliances">
+            {filterOptions.map((option) => {
+              const active = activeFilter === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(option)}
+                  className={cn(
+                    "min-h-[42px] rounded-[var(--radius)] border px-4 text-[length:var(--text-small)] uppercase tracking-[0.04em] transition-colors duration-200",
+                    active
+                      ? "border-accent bg-accent font-bold text-accent-foreground"
+                      : "border-foreground/15 bg-muted/30 text-foreground/80 hover:border-accent/50 hover:text-foreground",
+                  )}
+                >
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={cycleSort}
+            className="inline-flex min-h-[42px] w-fit items-center gap-2 rounded-[var(--radius)] border border-foreground/15 bg-muted/30 px-4 text-[length:var(--text-small)] uppercase tracking-[0.04em] text-foreground/85 transition-colors hover:border-accent/50 hover:text-accent"
+          >
+            <ArrowDownUp className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+            <span>{sortLabel}</span>
+          </button>
+        </div>
+
+        {/* Ranked Alliance Power List */}
+        {visibleAlliances.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-4 rounded-[var(--radius-card)] border border-dashed border-foreground/25 bg-muted/20 px-6 py-12 text-center">
             <p className="font-[family-name:var(--font-heading)] text-[length:var(--text-h3)] uppercase leading-[1.1] text-foreground">
               No {activeFilter} Alliances Listed
             </p>
             <p className="max-w-[38ch] text-pretty text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
-              There are currently no alliance contacts matching the &ldquo;{activeFilter}&rdquo; status. Choose another filter or view all configured contacts.
+              No alliances currently match the &ldquo;{activeFilter}&rdquo; filter. View all State 778 alliances to compare global power.
             </p>
             <button
               type="button"
@@ -143,135 +223,193 @@ const AllianceRecruitmentContact = ({
             </button>
           </div>
         ) : (
-        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {visibleContacts.map((contact, index) => {
-            const isInPageHref = Boolean(contact.contactHref && contact.contactHref.startsWith("#"));
-            const isFormAction =
-              !contact.isPlaceholder && (contact.allianceCode === "OPEN" && !contact.contactHref || contact.contactHref === "#migration-application");
-            const showExternalLink = !contact.isPlaceholder && Boolean(contact.contactHref) && !isInPageHref;
-            const showInPageLink = !contact.isPlaceholder && isInPageHref && !isFormAction;
-            const isInstructionalHandle = /^request\s+/i.test(contact.contactHandle.trim());
-            const showCopyButton =
-              !contact.isPlaceholder &&
-              !contact.contactHref &&
-              contact.allianceCode !== "OPEN" &&
-              contact.contactHandle.trim().length > 0 &&
-              !isInstructionalHandle;
+          <div className="overflow-hidden rounded-[var(--radius-card)] border border-foreground/15 bg-muted/20">
+            {/* Desktop table header */}
+            <div className="hidden grid-cols-[3.5rem_minmax(0,1.5fr)_minmax(0,1.25fr)_7.5rem_14.5rem] items-center gap-4 border-b border-foreground/15 bg-muted/50 px-6 py-3 text-[0.68rem] font-bold uppercase tracking-[0.09em] text-muted-foreground lg:grid">
+              <span>Rank</span>
+              <span>Alliance</span>
+              <span>Focus</span>
+              <span>Status</span>
+              <span className="text-right">Global Power</span>
+            </div>
 
-            return (
-            <motion.li
-              key={contact.id}
-              initial={reduce ? false : { opacity: 0, y: kit.distance }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-              transition={{ duration: 0.65, ease: kit.ease, delay: (index % 3) * 0.06 }}
-              className={cn(
-                "relative flex min-w-0 flex-col gap-5 rounded-[var(--radius-card)] border p-6",
-                contact.isPlaceholder
-                  ? "border-dashed border-foreground/25 bg-muted/20"
-                  : "border-accent/40 bg-muted/45",
-              )}
-            >
-              {contact.featured && (
-                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 rounded-t-[var(--radius-card)] bg-accent" />
-              )}
+            <ul className="divide-y divide-foreground/12">
+              {visibleAlliances.map((alliance, index) => {
+                const meta = getAllianceMeta(alliance.allianceCode);
+                const rank = rankedPowerMap.get(alliance.id) ?? index + 1;
+                const powerVal =
+                  typeof alliance.globalPower === "number" &&
+                  Number.isFinite(alliance.globalPower) &&
+                  alliance.globalPower > 0
+                    ? alliance.globalPower
+                    : 0;
+                const barPct = maxPower > 0 && powerVal > 0 ? Math.max(4, (powerVal / maxPower) * 100) : 0;
+                const isTopRank = rank === 1 && powerVal > 0;
 
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-[family-name:var(--font-heading)] text-[length:var(--text-small)] uppercase tracking-[0.08em] text-accent">
-                    {contact.allianceCode}
-                  </p>
-                  <h3 className="mt-1 text-[length:var(--text-h3)] leading-[1.12] [overflow-wrap:anywhere]">
-                    {contact.allianceName}
-                  </h3>
-                  <p className="mt-1 text-[length:var(--text-small)] text-muted-foreground">{contact.focusLabel}</p>
-                </div>
+                return (
+                  <motion.li
+                    key={alliance.id}
+                    initial={reduce ? false : { opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+                    transition={{ duration: 0.45, ease: kit.ease, delay: Math.min(index, 5) * 0.04 }}
+                    className={cn(
+                      "relative grid grid-cols-1 gap-4 px-5 py-5 transition-colors hover:bg-muted/40 lg:grid-cols-[3.5rem_minmax(0,1.5fr)_minmax(0,1.25fr)_7.5rem_14.5rem] lg:items-center lg:gap-4 lg:px-6",
+                      alliance.featured && "bg-accent/[0.03]",
+                    )}
+                  >
+                    {isTopRank && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-y-0 left-0 w-[3px] bg-accent"
+                      />
+                    )}
 
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full border px-2.5 py-1 text-[0.7rem] uppercase tracking-[0.06em]",
-                    STATUS_STYLE[contact.status],
-                  )}
-                >
-                  {contact.status}
-                </span>
-              </div>
+                    {/* Rank + Emblem + Name (paired on mobile) */}
+                    <div className="flex items-center justify-between gap-3 lg:contents">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={cn(
+                            "inline-flex min-w-[3.5rem] w-auto shrink-0 items-center gap-1 font-[family-name:var(--font-heading)] text-[1.15rem] leading-none tabular-nums",
+                            isTopRank ? "text-accent" : "text-muted-foreground",
+                          )}
+                        >
+                          {isTopRank && <Trophy className="size-3.5 shrink-0" aria-hidden="true" />}
+                          <span>#{String(rank).padStart(2, "0")}</span>
+                        </span>
 
-              <div className="rounded-[var(--radius)] border border-foreground/10 bg-background/60 p-3.5">
-                <p className="text-[0.7rem] uppercase tracking-[0.08em] text-muted-foreground">
-                  {contact.contactLabel}
-                </p>
-                <div className="mt-1.5 flex items-center justify-between gap-2">
-                  <p className="min-w-0 truncate text-[length:var(--text-small)] font-bold text-foreground">
-                    {contact.contactHandle}
-                  </p>
-                  {isFormAction ? (
-                    <button
-                      type="button"
-                      onClick={() => handleApplyWithAlliance(contact)}
-                      aria-label={`Jump to application form for ${contact.allianceName}`}
-                      className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius)] border border-foreground/15 text-accent transition-colors hover:border-accent"
-                    >
-                      <ArrowDown className="size-4" aria-hidden="true" />
-                    </button>
-                  ) : showInPageLink ? (
-                    <a
-                      href={contact.contactHref}
-                      aria-label={`Jump to contact section for ${contact.allianceName}`}
-                      className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius)] border border-foreground/15 text-accent transition-colors hover:border-accent"
-                    >
-                      <ArrowDown className="size-4" aria-hidden="true" />
-                    </a>
-                  ) : showExternalLink ? (
-                    <a
-                      href={contact.contactHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open contact for ${contact.allianceName}`}
-                      className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius)] border border-foreground/15 text-accent transition-colors hover:border-accent"
-                    >
-                      <ExternalLink className="size-4" aria-hidden="true" />
-                    </a>
-                  ) : showCopyButton ? (
-                    <button
-                      type="button"
-                      onClick={() => void handleCopy(contact)}
-                      aria-label={`Copy contact handle for ${contact.allianceName}`}
-                      className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius)] border border-foreground/15 text-muted-foreground transition-colors hover:border-accent hover:text-accent"
-                    >
-                      {copiedId === contact.id ? (
-                        <Check className="size-4 text-accent" aria-hidden="true" />
-                      ) : (
-                        <Copy className="size-4" aria-hidden="true" />
+                        <div className="flex min-w-0 items-center gap-3 lg:hidden">
+                          <span
+                            className={cn(
+                              "flex size-10 shrink-0 items-center justify-center rounded-[var(--radius)] border",
+                              meta.borderClass,
+                              meta.surfaceClass,
+                              meta.accentClass,
+                            )}
+                          >
+                            <AllianceEmblem code={alliance.allianceCode} className="size-5" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-[family-name:var(--font-heading)] text-[0.8rem] uppercase tracking-[0.08em] text-accent">
+                              {alliance.allianceCode}
+                            </p>
+                            <h3 className="truncate text-[1.05rem] leading-[1.15] text-foreground">
+                              {alliance.allianceName}
+                            </h3>
+                          </div>
+                        </div>
+                      </div>
+
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full border px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.06em] lg:hidden",
+                          STATUS_STYLE[alliance.status],
+                        )}
+                      >
+                        {alliance.status}
+                      </span>
+                    </div>
+
+                    {/* Desktop Alliance Column */}
+                    <div className="hidden min-w-0 items-center gap-3.5 lg:flex">
+                      <span
+                        className={cn(
+                          "flex size-11 shrink-0 items-center justify-center rounded-[var(--radius)] border",
+                          meta.borderClass,
+                          meta.surfaceClass,
+                          meta.accentClass,
+                        )}
+                      >
+                        <AllianceEmblem code={alliance.allianceCode} className="size-6" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-[family-name:var(--font-heading)] text-[length:var(--text-h3)] uppercase leading-none text-foreground">
+                            {alliance.allianceCode}
+                          </span>
+                          {alliance.featured && (
+                            <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.06em] text-accent">
+                              Featured
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 truncate text-[length:var(--text-small)] text-muted-foreground">
+                          {alliance.allianceName}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Focus + Notes */}
+                    <div className="min-w-0">
+                      <p className="text-[length:var(--text-small)] font-bold text-foreground/90">
+                        {alliance.focusLabel}
+                      </p>
+                      {alliance.notes && (
+                        <p className="mt-1 line-clamp-2 text-[0.8rem] leading-[1.45] text-muted-foreground">
+                          {alliance.notes}
+                        </p>
                       )}
-                    </button>
-                  ) : null}
-                </div>
-              </div>
+                    </div>
 
-              <p className="text-pretty text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
-                {contact.notes}
-              </p>
+                    {/* Desktop Status */}
+                    <div className="hidden lg:flex">
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full border px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.06em]",
+                          STATUS_STYLE[alliance.status],
+                        )}
+                      >
+                        {alliance.status}
+                      </span>
+                    </div>
 
-              <button
-                type="button"
-                onClick={() => handleApplyWithAlliance(contact)}
-                className={cn("group mt-auto min-h-[48px] w-full", contact.featured ? "btn-primary" : "btn-secondary")}
-              >
-                <NickhoRollLabel
-                  text={contact.allianceCode === "OPEN" ? "Submit Your Application" : "Apply to This Alliance"}
-                />
-                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-              </button>
-            </motion.li>
-            );
-          })}
-        </ul>
+                    {/* Global Power */}
+                    <div className="flex flex-col gap-1.5 border-t border-foreground/10 pt-3 lg:items-end lg:border-t-0 lg:pt-0">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 lg:flex-col lg:flex-nowrap lg:items-end lg:gap-0.5">
+                        <span className="text-[0.68rem] font-bold uppercase tracking-[0.08em] text-muted-foreground lg:hidden">
+                          Global Power
+                        </span>
+                        <div className="flex flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5">
+                          <span className="font-[family-name:var(--font-heading)] text-[1.4rem] uppercase leading-none tabular-nums text-foreground">
+                            {powerVal > 0 ? formatGlobalPowerCompact(powerVal) : "TBD"}
+                          </span>
+                          {powerVal > 0 && (
+                            <span className="text-[0.72rem] tabular-nums text-muted-foreground">
+                              {formatGlobalPower(powerVal)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/10 lg:max-w-[11.5rem]">
+                        <motion.div
+                          initial={reduce ? false : { width: 0 }}
+                          whileInView={{ width: `${barPct}%` }}
+                          viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+                          transition={{ duration: 0.7, ease: kit.ease, delay: 0.1 + Math.min(index, 5) * 0.04 }}
+                          className={cn("h-full rounded-full", isTopRank ? "bg-accent" : "bg-foreground/45")}
+                        />
+                      </div>
+                    </div>
+                  </motion.li>
+                );
+              })}
+            </ul>
+          </div>
         )}
 
-        <p className="border-t border-foreground/10 pt-5 text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
-          Select an alliance above to pre-fill your inquiry, or reach out using the form below. Moving with a group? Mention your squad size and preferred timezones so leadership can align seats together.
-        </p>
+        <div className="flex flex-col gap-3 border-t border-foreground/10 pt-5 text-[length:var(--text-small)] leading-[1.5] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            {reportedPowerCount < alliances.length
+              ? "Confirmed global power values are shown above; remaining alliances display TBD until real figures are entered below."
+              : "Global power values reflect the current State 778 alliance roster and can be updated anytime below."}
+          </p>
+          <a
+            href="#testimonials-alliances"
+            className="w-fit font-bold uppercase tracking-[0.06em] text-accent underline underline-offset-4 hover:opacity-80"
+          >
+            Edit Alliances &amp; Testimonials
+          </a>
+        </div>
       </div>
     </section>
   );

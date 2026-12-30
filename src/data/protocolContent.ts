@@ -201,6 +201,7 @@ export type AllianceContact = {
   allianceName: string;
   focusLabel: string;
   status: RecruitmentStatus;
+  globalPower?: number;
   contactLabel: string;
   contactHandle: string;
   contactHref?: string;
@@ -966,9 +967,9 @@ export const FAQ_ITEMS: FaqItem[] = [
 ];
 
 /**
- * Central recruitment contact directory.
- * Uses active State 778 alliance tags with illustrative focus descriptions and sample handles
- * until leadership swaps in final Discord invites and recruiter tags.
+ * State 778 alliance directory with global power values.
+ * SWRD uses the reported top alliance power (14,957,261,495); remaining power values are
+ * left undefined (shown as TBD) until leadership enters confirmed figures in the editable section or Content Manager.
  */
 export const ALLIANCE_CONTACTS: AllianceContact[] = [
   {
@@ -977,8 +978,9 @@ export const ALLIANCE_CONTACTS: AllianceContact[] = [
     allianceName: "SWRD · Vanguard Core",
     focusLabel: "SvS · Buster Day · Competitive VS",
     status: "Selective",
-    contactLabel: "Recruitment Contact",
-    contactHandle: "Request SWRD via Discord intake",
+    globalPower: 14957261495,
+    contactLabel: "Alliance Focus",
+    contactHandle: "SvS · Buster Day · Competitive VS",
     notes:
       "Focused on disciplined Duel push weeks, coordinated Capitol rallies, and zero-drama leadership. Best fit for daily grinders, mid-spenders, and experienced rally captains.",
     featured: true,
@@ -990,8 +992,9 @@ export const ALLIANCE_CONTACTS: AllianceContact[] = [
     allianceName: "KoS · Tactical Coalition",
     focusLabel: "EU / NA Cross-Timezone · Teamwork",
     status: "Open",
-    contactLabel: "Recruitment Contact",
-    contactHandle: "Request KoS via Discord intake",
+    globalPower: undefined,
+    contactLabel: "Alliance Focus",
+    contactHandle: "EU / NA Cross-Timezone · Teamwork",
     notes:
       "Active social hub with strong event callouts, quick rally fills, and tight-knit veteran camaraderie. Welcoming active solo migrants and small friend groups.",
     featured: true,
@@ -1003,8 +1006,9 @@ export const ALLIANCE_CONTACTS: AllianceContact[] = [
     allianceName: "BoTH · Strategic Line",
     focusLabel: "Steady Growth · State Coordination",
     status: "Open",
-    contactLabel: "Recruitment Contact",
-    contactHandle: "Request BoTH via Discord intake",
+    globalPower: undefined,
+    contactLabel: "Alliance Focus",
+    contactHandle: "Steady Growth · State Coordination",
     notes:
       "Built around reliable VS chest output, smart tech pacing, and dependable backup during state-wide fights. Great landing spot for Regular and Intermediate pass tiers.",
     featured: false,
@@ -1016,8 +1020,9 @@ export const ALLIANCE_CONTACTS: AllianceContact[] = [
     allianceName: "DVSW · Active Builders",
     focusLabel: "F2P-Friendly · Daily Progression",
     status: "Open",
-    contactLabel: "Recruitment Contact",
-    contactHandle: "Request DVSW via Discord intake",
+    globalPower: undefined,
+    contactLabel: "Alliance Focus",
+    contactHandle: "F2P-Friendly · Daily Progression",
     notes:
       "Supportive environment for consistent players tired of getting ignored or farmed on old servers. Focuses on helping every member climb power efficiently under NAP protection.",
     featured: false,
@@ -1029,25 +1034,12 @@ export const ALLIANCE_CONTACTS: AllianceContact[] = [
     allianceName: "FLGN · Strike Squadron",
     focusLabel: "Event-Driven · High Participation",
     status: "Selective",
-    contactLabel: "Recruitment Contact",
-    contactHandle: "Request FLGN via Discord intake",
+    globalPower: undefined,
+    contactLabel: "Alliance Focus",
+    contactHandle: "Event-Driven · High Participation",
     notes:
       "Recruiting competitive players ready to grow alongside State 778 from migration one. Looking for strong attendance on Duel weekends and Canyon/Siege pushes.",
     featured: false,
-    isPlaceholder: false,
-  },
-  {
-    id: "alliance-slot-06",
-    allianceCode: "OPEN",
-    allianceName: "State 778 General Coordination",
-    focusLabel: "Undecided / Full Squad Placement",
-    status: "Open",
-    contactLabel: "Central Intake",
-    contactHandle: "Use application form below",
-    contactHref: "#migration-application",
-    notes:
-      "Not sure which roster fits your timezone or migrating with a group? Submit your tier snapshot and coordinators will place your squad cleanly.",
-    featured: true,
     isPlaceholder: false,
   },
 ];
@@ -1082,7 +1074,7 @@ export const CONVERSION_JOURNEY_STEPS: JourneyStep[] = [
     stepNumber: "04",
     label: "SELECT",
     ctaText: "Match Your Alliance",
-    description: "Connect with recruitment leads",
+    description: "Compare global power & focus",
     href: "#recruitment",
   },
   {

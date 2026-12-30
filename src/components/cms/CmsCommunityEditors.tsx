@@ -20,6 +20,10 @@ import type {
   RecruitmentStatus,
 } from "@/data/protocolContent";
 import { PlayerAvatar } from "@/components/sections/testimonials/AllianceEmblem";
+import {
+  formatGlobalPower,
+  formatGlobalPowerCompact,
+} from "@/components/sections/testimonials/allianceMeta";
 import { readPortraitFile } from "@/utils/portraitUpload";
 import { isStoryPending } from "@/utils/cmsAudit";
 import {
@@ -284,9 +288,12 @@ export function StoriesEditor({
 
   const alliances = useMemo(() => {
     const set = new Set<string>();
+    content.allianceContacts.forEach((a) => {
+      if (a.allianceCode.trim()) set.add(a.allianceCode.trim());
+    });
     stories.forEach((s) => set.add(s.destinationAlliance.trim() || "778"));
     return Array.from(set);
-  }, [stories]);
+  }, [stories, content.allianceContacts]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -582,10 +589,16 @@ export function StoriesEditor({
                     <input
                       id={`st-all-${story.id}`}
                       type="text"
+                      list={`st-all-list-${story.id}`}
                       value={story.destinationAlliance}
                       onChange={(e) => updateStory(story.id, { destinationAlliance: e.target.value })}
                       className={FIELD_CLASS}
                     />
+                    <datalist id={`st-all-list-${story.id}`}>
+                      {alliances.map((code) => (
+                        <option key={code} value={code} />
+                      ))}
+                    </datalist>
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor={`st-allname-${story.id}`} className={LABEL_CLASS}>Full Alliance Name</label>
@@ -1099,15 +1112,33 @@ export function RecruitmentEditor({
     setAllianceContacts(contacts.map((c) => (c.id === id ? { ...c, ...nextPatch } : c)));
   };
 
+  const { totalPower, reportedPowerCount } = useMemo(() => {
+    let total = 0;
+    let reported = 0;
+    for (const c of contacts) {
+      if (typeof c.globalPower === "number" && Number.isFinite(c.globalPower) && c.globalPower > 0) {
+        total += c.globalPower;
+        reported += 1;
+      }
+    }
+    return { totalPower: total, reportedPowerCount: reported };
+  }, [contacts]);
+
   return (
     <div className="flex flex-col gap-5">
       <CmsSectionHeader
         eyebrow="Homepage Section"
-        title="Alliance Recruitment Directory"
-        description={`${contacts.length} alliance contact slots. Populate real tags, Discord handles, invite links, and recruitment availability.`}
+        title="Alliances & Global Power"
+        description={`${contacts.length} alliances listed · ${
+          totalPower > 0
+            ? reportedPowerCount < contacts.length
+              ? `${formatGlobalPowerCompact(totalPower)} reported global power (${reportedPowerCount}/${contacts.length})`
+              : `${formatGlobalPowerCompact(totalPower)} combined global power`
+            : "Add global power values below"
+        }. Changes update the Find Your Alliance list immediately.`}
         onReset={() => {
           resetSection("allianceContacts");
-          onNotify("ok", "Restored default alliance contact slots.");
+          onNotify("ok", "Restored default alliance list.");
         }}
         actions={
           <button
@@ -1119,22 +1150,24 @@ export function RecruitmentEditor({
                 {
                   id,
                   allianceCode: `A${String(contacts.length + 1).padStart(2, "0")}`,
-                  allianceName: "New Alliance Slot",
+                  allianceName: "New Alliance",
                   focusLabel: "Primary Focus — TBD",
-                  status: "Pending",
-                  contactLabel: "Recruitment Lead",
-                  contactHandle: "Discord handle pending",
+                  status: "Open",
+                  globalPower: undefined,
+                  contactLabel: "Alliance Focus",
+                  contactHandle: "Primary Focus — TBD",
                   notes: "",
                   featured: false,
-                  isPlaceholder: true,
+                  isPlaceholder: false,
                 },
               ]);
               setExpandedIds((prev) => new Set(prev).add(id));
+              onNotify("ok", "Added a new alliance entry.");
             }}
             className="btn-primary min-h-[40px] px-4 text-[0.74rem]"
           >
             <Plus className="size-4 shrink-0" aria-hidden="true" />
-            <span>Add Slot</span>
+            <span>Add Alliance</span>
           </button>
         }
       />
@@ -1146,7 +1179,7 @@ export function RecruitmentEditor({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search alliance code, name, or Discord handle..."
+            placeholder="Search alliance tag, name, or focus..."
             className={cn(FIELD_CLASS, "pl-9")}
           />
         </div>
@@ -1166,24 +1199,33 @@ export function RecruitmentEditor({
       <div className="flex flex-col gap-3">
         {filtered.map((contact) => {
           const globalIdx = contacts.findIndex((c) => c.id === contact.id);
+          const hasPower =
+            typeof contact.globalPower === "number" &&
+            Number.isFinite(contact.globalPower) &&
+            contact.globalPower > 0;
           return (
             <CmsCard
               key={contact.id}
               title={`${contact.allianceCode} · ${contact.allianceName}`}
-              subtitle={`${contact.status} · ${contact.contactHandle}`}
+              subtitle={`${hasPower ? `${formatGlobalPowerCompact(contact.globalPower)} (${formatGlobalPower(contact.globalPower)})` : "Power TBD"} · ${contact.focusLabel}`}
               tone={contact.status === "Open" ? "accent" : contact.isPlaceholder ? "dashed" : "default"}
               highlighted={focusItemId === contact.id}
               badges={
-                <span
-                  className={cn(
-                    "rounded-full border px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.06em]",
-                    contact.status === "Open"
-                      ? "border-accent/45 bg-accent/15 text-accent"
-                      : "border-foreground/20 text-muted-foreground",
-                  )}
-                >
-                  {contact.status}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="rounded-full border border-foreground/20 bg-background/60 px-2 py-0.5 text-[0.6rem] font-bold uppercase tabular-nums tracking-[0.05em] text-foreground">
+                    {hasPower ? formatGlobalPowerCompact(contact.globalPower) : "TBD"}
+                  </span>
+                  <span
+                    className={cn(
+                      "rounded-full border px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.06em]",
+                      contact.status === "Open"
+                        ? "border-accent/45 bg-accent/15 text-accent"
+                        : "border-foreground/20 text-muted-foreground",
+                    )}
+                  >
+                    {contact.status}
+                  </span>
+                </div>
               }
               expanded={expandedIds.has(contact.id)}
               onToggleExpand={() => toggleExpand(contact.id)}
@@ -1245,53 +1287,57 @@ export function RecruitmentEditor({
                     <option value="Pending">Pending</option>
                   </select>
                 </div>
+                <div className="flex flex-col gap-1.5 md:col-span-2">
+                  <label htmlFor={`rc-power-${contact.id}`} className={LABEL_CLASS}>
+                    Global Power (full numeric value)
+                  </label>
+                  <input
+                    id={`rc-power-${contact.id}`}
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputMode="numeric"
+                    placeholder="e.g. "
+                    value={typeof contact.globalPower === "number" && Number.isFinite(contact.globalPower) ? contact.globalPower : ""}
+                    onChange={(e) => {
+                      const raw = e.target.value.trim();
+                      if (!raw) {
+                        updateContact(contact.id, { globalPower: undefined });
+                        return;
+                      }
+                      const parsed = Number(raw);
+                      updateContact(contact.id, {
+                        globalPower: Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined,
+                      });
+                    }}
+                    className={cn(FIELD_CLASS, "tabular-nums")}
+                  />
+                  <p className="text-[0.68rem] text-muted-foreground">
+                    Displays as:{" "}
+                    <span className="font-bold text-foreground tabular-nums">
+                      {hasPower
+                        ? `${formatGlobalPowerCompact(contact.globalPower)} (${formatGlobalPower(contact.globalPower)})`
+                        : "Power TBD"}
+                    </span>
+                  </p>
+                </div>
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor={`rc-focus-${contact.id}`} className={LABEL_CLASS}>Focus Label</label>
                   <input
                     id={`rc-focus-${contact.id}`}
                     type="text"
                     value={contact.focusLabel}
-                    onChange={(e) => updateContact(contact.id, { focusLabel: e.target.value })}
-                    className={FIELD_CLASS}
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor={`rc-clbl-${contact.id}`} className={LABEL_CLASS}>Contact Role</label>
-                  <input
-                    id={`rc-clbl-${contact.id}`}
-                    type="text"
-                    value={contact.contactLabel}
-                    onChange={(e) => updateContact(contact.id, { contactLabel: e.target.value })}
-                    className={FIELD_CLASS}
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor={`rc-hdl-${contact.id}`} className={LABEL_CLASS}>Discord / Handle</label>
-                  <input
-                    id={`rc-hdl-${contact.id}`}
-                    type="text"
-                    value={contact.contactHandle}
-                    onChange={(e) => updateContact(contact.id, { contactHandle: e.target.value })}
-                    className={FIELD_CLASS}
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5 md:col-span-3">
-                  <label htmlFor={`rc-href-${contact.id}`} className={LABEL_CLASS}>
-                    Optional Contact Link (Discord invite or #anchor)
-                  </label>
-                  <input
-                    id={`rc-href-${contact.id}`}
-                    type="text"
-                    value={contact.contactHref ?? ""}
                     onChange={(e) =>
-                      updateContact(contact.id, { contactHref: e.target.value || undefined })
+                      updateContact(contact.id, {
+                        focusLabel: e.target.value,
+                        contactHandle: e.target.value,
+                      })
                     }
-                    placeholder="https://discord.gg/... or #migration-application"
                     className={FIELD_CLASS}
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 md:col-span-3">
-                  <label htmlFor={`rc-notes-${contact.id}`} className={LABEL_CLASS}>Notes</label>
+                  <label htmlFor={`rc-notes-${contact.id}`} className={LABEL_CLASS}>Description / Notes</label>
                   <textarea
                     id={`rc-notes-${contact.id}`}
                     value={contact.notes}
@@ -1303,6 +1349,19 @@ export function RecruitmentEditor({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
+                  aria-pressed={contact.featured}
+                  onClick={() => updateContact(contact.id, { featured: !contact.featured })}
+                  className={cn(
+                    "min-h-[36px] rounded-[var(--radius)] border px-3 text-[0.68rem] font-bold uppercase tracking-[0.05em]",
+                    contact.featured
+                      ? "border-accent bg-accent/15 text-accent"
+                      : "border-foreground/25 text-muted-foreground",
+                  )}
+                >
+                  {contact.featured ? "Featured Alliance" : "Mark as Featured"}
+                </button>
+                <button
+                  type="button"
                   aria-pressed={!contact.isPlaceholder}
                   onClick={() => updateContact(contact.id, { isPlaceholder: !contact.isPlaceholder })}
                   className={cn(
@@ -1312,7 +1371,7 @@ export function RecruitmentEditor({
                       : "border-accent bg-accent/15 text-accent",
                   )}
                 >
-                  {contact.isPlaceholder ? "Placeholder Slot" : "Live Verified Slot"}
+                  {contact.isPlaceholder ? "Draft Entry" : "Confirmed Entry"}
                 </button>
               </div>
             </CmsCard>
