@@ -3,7 +3,6 @@ import StatementHighlightQuote from "@/components/sections/statement/StatementHi
 import FeaturesRideAlongRows from "@/components/sections/features/FeaturesRideAlongRows";
 import ConversionJourneyStrip from "@/components/sections/cta/ConversionJourneyStrip";
 import CommunityShowcase from "@/components/sections/community/CommunityShowcase";
-import GalleryRadialArc from "@/components/sections/gallery/GalleryRadialArc";
 import PricingLineColumns from "@/components/sections/pricing/PricingLineColumns";
 import MigrationIntelligenceCenter from "@/components/sections/migration/MigrationIntelligenceCenter";
 import PlayerStories from "@/components/sections/testimonials/PlayerStories";
@@ -24,7 +23,6 @@ export default function HomePage() {
     planSteps,
     journeySteps,
     communityShowcase,
-    alliancesGallery,
     tierReference,
     migrationCenter,
     playerStories,
@@ -50,10 +48,6 @@ export default function HomePage() {
       ...(cleanSrc ? { imageSrc: cleanSrc, imageAlt } : {}),
     };
   });
-
-  const galleryItems = alliancesGallery.items
-    .filter(({ imageSrc }) => imageSrc.trim().length > 0)
-    .map(({ imageSrc, imageAlt }) => ({ imageSrc: imageSrc.trim(), imageAlt }));
 
   const communityLeadMedia = {
     ...communityShowcase.imageLead,
@@ -168,21 +162,6 @@ export default function HomePage() {
             subtitle={communityShowcase.subtitle}
             leadMedia={communityLeadMedia}
             pillars={communityPillars}
-          />
-        </div>
-      )}
-
-      {sectionVisibility.alliancesGallery && galleryItems.length > 0 && (
-        <div
-          id="gallery"
-          data-webild-section="GalleryRadialArc"
-          data-webild-section-id="GalleryRadialArc-1"
-          data-section="gallery"
-          data-gallery
-        >
-          <GalleryRadialArc
-            title={alliancesGallery.title}
-            items={galleryItems}
           />
         </div>
       )}

@@ -13,7 +13,6 @@ export default function Layout() {
     ...(sectionVisibility.hero ? [{ name: "Home", href: anchor("#home") }] : []),
     ...(sectionVisibility.migrationCenter ? [{ name: "Calculator", href: anchor("#migration-center") }] : []),
     ...(sectionVisibility.communityShowcase ? [{ name: "Community", href: anchor("#community") }] : []),
-    ...(sectionVisibility.alliancesGallery ? [{ name: "Alliances", href: anchor("#gallery") }] : []),
     ...(sectionVisibility.playerStories ? [{ name: "Stories", href: anchor("#stories") }] : []),
     ...(sectionVisibility.stateMigrationGuide ? [{ name: "Guide", href: anchor("#state-migration-guide") }] : []),
     ...(sectionVisibility.faqGuide ? [{ name: "FAQ", href: anchor("#faq") }] : []),
@@ -27,7 +26,6 @@ export default function Layout() {
       links: [
         ...(sectionVisibility.hero ? [{ text: "Home", href: anchor("#home") }] : []),
         ...(sectionVisibility.communityShowcase ? [{ text: "Community", href: anchor("#community") }] : []),
-        ...(sectionVisibility.alliancesGallery ? [{ text: "Alliances", href: anchor("#gallery") }] : []),
         ...(sectionVisibility.migrationCenter ? [{ text: "Migration Center", href: anchor("#migration-center") }] : []),
       ],
     },

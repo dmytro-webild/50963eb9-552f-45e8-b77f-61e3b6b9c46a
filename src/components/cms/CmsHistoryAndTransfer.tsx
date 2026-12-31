@@ -116,7 +116,7 @@ export const EXPORTED_PROTOCOL_CONTENT: ProtocolContentData = ${JSON.stringify(c
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <CmsSectionHeader
         eyebrow="Studio Tool"
         title="History, Snapshots & Backups"
@@ -124,7 +124,7 @@ export const EXPORTED_PROTOCOL_CONTENT: ProtocolContentData = ${JSON.stringify(c
       />
 
       {/* Snapshots creator & list */}
-      <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-5">
+      <div className="cms-glass flex flex-col gap-3 rounded-[var(--radius-card)] p-4">
         <div className="flex flex-col gap-1">
           <h3 className="flex items-center gap-2 text-[length:var(--text-h3)] leading-[1.1]">
             <History className="size-4 text-accent" aria-hidden="true" />
@@ -250,46 +250,46 @@ export const EXPORTED_PROTOCOL_CONTENT: ProtocolContentData = ${JSON.stringify(c
       </div>
 
       {/* Export / Import */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-5">
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+        <div className="cms-glass flex flex-col gap-3 rounded-[var(--radius-card)] p-4">
           <div>
             <h3 className="text-[length:var(--text-h3)] leading-[1.1]">Export Backup</h3>
-            <p className="mt-1 text-[0.78rem] text-muted-foreground">
+            <p className="mt-1 text-[0.75rem] text-muted-foreground">
               Download your full site configuration to back it up, share with another coordinator, or commit directly into code.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={onExportJson} className="btn-primary min-h-[42px] px-4 text-[0.76rem]">
-              <Download className="size-4 shrink-0" aria-hidden="true" />
+            <button type="button" onClick={onExportJson} className="btn-primary min-h-[36px] px-3.5 text-[0.72rem]">
+              <Download className="size-3.5 shrink-0" aria-hidden="true" />
               <span>Download JSON</span>
             </button>
             <button
               type="button"
               onClick={() => void handleCopyJson()}
-              className="btn-secondary min-h-[42px] px-4 text-[0.76rem]"
+              className="btn-secondary min-h-[36px] px-3.5 text-[0.72rem]"
             >
               {copiedJson ? (
-                <Check className="size-4 shrink-0 text-accent" aria-hidden="true" />
+                <Check className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
               ) : (
-                <Copy className="size-4 shrink-0" aria-hidden="true" />
+                <Copy className="size-3.5 shrink-0" aria-hidden="true" />
               )}
               <span>{copiedJson ? "Copied" : "Copy JSON"}</span>
             </button>
             <button
               type="button"
               onClick={handleDownloadTsSeed}
-              className="btn-secondary min-h-[42px] px-4 text-[0.76rem]"
+              className="btn-secondary min-h-[36px] px-3.5 text-[0.72rem]"
             >
-              <FileCode2 className="size-4 shrink-0" aria-hidden="true" />
+              <FileCode2 className="size-3.5 shrink-0" aria-hidden="true" />
               <span>TypeScript Seed</span>
             </button>
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-5">
+        <div className="cms-glass flex flex-col gap-3 rounded-[var(--radius-card)] p-4">
           <div>
             <h3 className="text-[length:var(--text-h3)] leading-[1.1]">Import JSON</h3>
-            <p className="mt-1 text-[0.78rem] text-muted-foreground">
+            <p className="mt-1 text-[0.75rem] text-muted-foreground">
               Preview detected sections and choose whether to overwrite only the sections present in the file or replace everything.
             </p>
           </div>
@@ -298,9 +298,9 @@ export const EXPORTED_PROTOCOL_CONTENT: ProtocolContentData = ${JSON.stringify(c
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="btn-secondary min-h-[42px] px-4 text-[0.76rem]"
+              className="btn-secondary min-h-[36px] px-3.5 text-[0.72rem]"
             >
-              <Upload className="size-4 shrink-0" aria-hidden="true" />
+              <Upload className="size-3.5 shrink-0" aria-hidden="true" />
               <span>Select JSON File</span>
             </button>
             <input
@@ -313,17 +313,17 @@ export const EXPORTED_PROTOCOL_CONTENT: ProtocolContentData = ${JSON.stringify(c
           </div>
 
           {inspection && (
-            <div className="flex flex-col gap-3 rounded-[var(--radius)] border border-accent/40 bg-background/70 p-4">
+            <div className="cms-glass-subtle flex flex-col gap-2.5 rounded-[var(--radius)] !border-accent/40 p-3.5">
               {!inspection.ok ? (
-                <p className="text-[0.8rem] text-destructive">{inspection.error}</p>
+                <p className="text-[0.78rem] text-destructive">{inspection.error}</p>
               ) : (
                 <>
                   <div>
                     <p className={LABEL_CLASS}>Detected in JSON</p>
-                    <p className="mt-1 text-[0.78rem] text-foreground">
+                    <p className="mt-1 text-[0.76rem] text-foreground">
                       {inspection.sectionsFound.length} section{inspection.sectionsFound.length === 1 ? "" : "s"} ·{" "}
                       {inspection.counts.testimonials} testimonials · {inspection.counts.faqItems} FAQs ·{" "}
-                      {inspection.counts.allianceContacts} contacts · {inspection.counts.galleryItems} gallery items
+                      {inspection.counts.allianceContacts} contacts · {inspection.counts.tiers} tiers
                     </p>
                   </div>
                   {inspection.warnings.map((w) => (

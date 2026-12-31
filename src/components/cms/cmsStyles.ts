@@ -4,13 +4,16 @@ import { twMerge } from "tailwind-merge";
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
 export const FIELD_CLASS =
-  "w-full min-w-0 min-h-[42px] rounded-[var(--radius)] border border-foreground/15 bg-background/75 px-3 py-2 text-[length:var(--text-small)] leading-[1.4] text-foreground placeholder:text-muted-foreground/65 outline-none transition-colors focus:border-accent";
+  "w-full min-w-0 min-h-[38px] rounded-[var(--radius)] border border-foreground/14 bg-background/50 px-3 py-1.5 text-[0.8rem] leading-[1.4] text-foreground placeholder:text-muted-foreground/65 outline-none backdrop-blur-sm transition-[border-color,background-color,box-shadow] focus:border-accent/80 focus:bg-background/70 focus:shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_18%,transparent)]";
 
 export const TEXTAREA_CLASS =
-  "w-full min-w-0 min-h-[90px] resize-y rounded-[var(--radius)] border border-foreground/15 bg-background/75 px-3 py-2.5 text-[length:var(--text-small)] leading-[1.55] text-foreground placeholder:text-muted-foreground/65 outline-none transition-colors focus:border-accent";
+  "w-full min-w-0 min-h-[78px] resize-y rounded-[var(--radius)] border border-foreground/14 bg-background/50 px-3 py-2 text-[0.8rem] leading-[1.5] text-foreground placeholder:text-muted-foreground/65 outline-none backdrop-blur-sm transition-[border-color,background-color,box-shadow] focus:border-accent/80 focus:bg-background/70 focus:shadow-[0_0_0_2px_color-mix(in_srgb,var(--accent)_18%,transparent)]";
 
 export const LABEL_CLASS =
-  "text-[0.68rem] font-bold uppercase tracking-[0.07em] text-muted-foreground";
+  "text-[0.64rem] font-bold uppercase tracking-[0.08em] text-muted-foreground";
+
+export const GLASS_CARD_CLASS = "cms-glass rounded-[var(--radius-card)]";
+export const GLASS_SUBTLE_CLASS = "cms-glass-subtle rounded-[var(--radius)]";
 
 export function makeId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
