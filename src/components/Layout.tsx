@@ -15,6 +15,7 @@ export default function Layout() {
     ...(sectionVisibility.communityShowcase ? [{ name: "Community", href: anchor("#community") }] : []),
     ...(sectionVisibility.alliancesGallery ? [{ name: "Alliances", href: anchor("#gallery") }] : []),
     ...(sectionVisibility.playerStories ? [{ name: "Stories", href: anchor("#stories") }] : []),
+    ...(sectionVisibility.stateMigrationGuide ? [{ name: "Guide", href: anchor("#state-migration-guide") }] : []),
     ...(sectionVisibility.faqGuide ? [{ name: "FAQ", href: anchor("#faq") }] : []),
     ...(sectionVisibility.recruitmentDirectory ? [{ name: "Alliance Power", href: anchor("#recruitment") }] : []),
   ];
@@ -33,6 +34,7 @@ export default function Layout() {
       title: "Guides",
       links: [
         ...(sectionVisibility.tierReference ? [{ text: "Tier Reference", href: anchor("#pricing-line-columns") }] : []),
+        ...(sectionVisibility.stateMigrationGuide ? [{ text: "State Migration Guide", href: anchor("#state-migration-guide") }] : []),
         ...(sectionVisibility.playerStories ? [{ text: "Player Testimonials", href: anchor("#stories") }] : []),
         ...(sectionVisibility.faqGuide ? [{ text: "FAQ & Guide", href: anchor("#faq") }] : []),
       ],

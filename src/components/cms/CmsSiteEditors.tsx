@@ -32,6 +32,7 @@ const VISIBILITY_META: {
   { key: "migrationCenter", label: "Migration Intelligence Center", description: "S1–S2 tier estimator calculator and intake application form." },
   { key: "playerStories", label: "What Our Players Say", description: "Player testimonials with alliance badges and approval states." },
   { key: "metricsOverview", label: "Historical Snapshot Metrics", description: "Animated odometer figures for alliances and top power." },
+  { key: "stateMigrationGuide", label: "State Migration Guide", description: "Phases, deadlines, checklist, post-arrival effects, FAQ, and S1–S2 historical tier table." },
   { key: "faqGuide", label: "FAQ & Migration Guide", description: "Categorized interactive migration FAQ accordion." },
   { key: "recruitmentDirectory", label: "Alliances & Global Power", description: "Filterable ranked list of State 778 alliances including global power." },
   { key: "contactCard", label: "Contact Inquiry Card", description: "Closing ghost-word contact form section." },

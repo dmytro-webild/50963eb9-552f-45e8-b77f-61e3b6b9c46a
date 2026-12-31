@@ -15,6 +15,7 @@ export type CmsTabId =
   | "migration"
   | "stories"
   | "metrics"
+  | "migration-guide"
   | "faq"
   | "recruitment"
   | "testimonials-alliances"
@@ -515,6 +516,36 @@ export function searchAllContent(content: ProtocolContentData, rawQuery: string)
   );
   content.metricsOverview.items.forEach((m) =>
     pushIfMatch("metrics", "Metrics", m.label, `${m.prefix ?? ""}${m.value}${m.suffix ?? ""} ${m.label}`, m.id),
+  );
+  pushIfMatch(
+    "migration-guide",
+    "Migration Guide",
+    content.stateMigrationGuide.title,
+    `${content.stateMigrationGuide.eyebrow} ${content.stateMigrationGuide.subtitle}`,
+  );
+  content.stateMigrationGuide.phases.forEach((p) =>
+    pushIfMatch("migration-guide", "Guide Phase", `${p.phaseNumber} · ${p.title}`, `${p.subtitle} ${p.description}`, p.id),
+  );
+  content.stateMigrationGuide.deadlines.forEach((d) =>
+    pushIfMatch("migration-guide", "Guide Deadline", `${d.value} ${d.unit} · ${d.title}`, d.description, d.id),
+  );
+  content.stateMigrationGuide.requirements.forEach((r) =>
+    pushIfMatch("migration-guide", "Guide Requirement", r.title, r.detail, r.id),
+  );
+  content.stateMigrationGuide.arrivalCards.forEach((a) =>
+    pushIfMatch("migration-guide", "After Arrival", a.title, `${a.category} ${a.description}`, a.id),
+  );
+  content.stateMigrationGuide.faqItems.forEach((f) =>
+    pushIfMatch("migration-guide", "Guide FAQ", f.question, f.answer, f.id),
+  );
+  content.stateMigrationGuide.tierRows.forEach((t) =>
+    pushIfMatch(
+      "migration-guide",
+      "Guide Tier Table",
+      `${t.tier} (${t.passes} passes)`,
+      `${t.scoreRange} ${t.note ?? ""}`,
+      t.id,
+    ),
   );
   content.faqCategories.forEach((c) =>
     pushIfMatch("faq", "FAQ Category", c.label, c.summary, c.id),
