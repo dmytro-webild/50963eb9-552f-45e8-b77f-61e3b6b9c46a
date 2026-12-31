@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDownUp, Shield, Trophy } from "lucide-react";
+import { ArrowDownUp, ArrowUpRight, Shield, Trophy } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import MaskedLineReveal from "@/components/animation/MaskedLineReveal";
@@ -281,13 +282,18 @@ const AllianceRecruitmentContact = ({
                         <div className="flex min-w-0 items-center gap-3 lg:hidden">
                           <span
                             className={cn(
-                              "flex size-10 shrink-0 items-center justify-center rounded-[var(--radius)] border",
+                              "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius)] border",
                               meta.borderClass,
                               meta.surfaceClass,
                               meta.accentClass,
                             )}
                           >
-                            <AllianceEmblem code={alliance.allianceCode} className="size-5" />
+                            <AllianceEmblem
+                              code={alliance.allianceCode}
+                              logoSrc={alliance.logoSrc}
+                              logoAlt={alliance.logoAlt}
+                              className={alliance.logoSrc ? "size-full p-0.5" : "size-5"}
+                            />
                           </span>
                           <div className="min-w-0">
                             <p className="font-[family-name:var(--font-heading)] text-[0.8rem] uppercase tracking-[0.08em] text-accent">
@@ -314,13 +320,18 @@ const AllianceRecruitmentContact = ({
                     <div className="hidden min-w-0 items-center gap-3.5 lg:flex">
                       <span
                         className={cn(
-                          "flex size-11 shrink-0 items-center justify-center rounded-[var(--radius)] border",
+                          "flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius)] border",
                           meta.borderClass,
                           meta.surfaceClass,
                           meta.accentClass,
                         )}
                       >
-                        <AllianceEmblem code={alliance.allianceCode} className="size-6" />
+                        <AllianceEmblem
+                          code={alliance.allianceCode}
+                          logoSrc={alliance.logoSrc}
+                          logoAlt={alliance.logoAlt}
+                          className={alliance.logoSrc ? "size-full p-0.5" : "size-6"}
+                        />
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
@@ -400,15 +411,24 @@ const AllianceRecruitmentContact = ({
         <div className="flex flex-col gap-3 border-t border-foreground/10 pt-5 text-[length:var(--text-small)] leading-[1.5] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             {reportedPowerCount < alliances.length
-              ? "Confirmed global power values are shown above; remaining alliances display TBD until real figures are entered below."
-              : "Global power values reflect the current State 778 alliance roster and can be updated anytime below."}
+              ? "Confirmed global power values are shown above; remaining alliances display TBD until updated in Alliance Management."
+              : "Global power values reflect the current State 778 alliance roster and can be updated anytime in Alliance Management."}
           </p>
-          <a
-            href="#testimonials-alliances"
-            className="w-fit font-bold uppercase tracking-[0.06em] text-accent underline underline-offset-4 hover:opacity-80"
-          >
-            Edit Alliances &amp; Testimonials
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              to="/alliances"
+              className="btn-primary min-h-[40px] px-4 text-[0.76rem]"
+            >
+              <span>Manage All Alliances</span>
+              <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+            </Link>
+            <a
+              href="#testimonials-alliances"
+              className="w-fit font-bold uppercase tracking-[0.06em] text-accent underline underline-offset-4 hover:opacity-80"
+            >
+              Quick Edit
+            </a>
+          </div>
         </div>
       </div>
     </section>

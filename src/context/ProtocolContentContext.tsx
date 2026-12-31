@@ -26,7 +26,8 @@ import {
   type ImportInspection,
 } from "@/context/useProtocolContent";
 
-const STORAGE_KEY = "protocol778:content:v3";
+const STORAGE_KEY = "protocol778:content:v4";
+const LEGACY_STORAGE_KEY_V3 = "protocol778:content:v3";
 const SNAPSHOTS_KEY = "protocol778:snapshots:v1";
 const META_KEY = "protocol778:content-meta:v1";
 const MAX_HISTORY = 40;
@@ -288,7 +289,39 @@ function readStoredContent(): {
   }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { data: DEFAULT_PROTOCOL_CONTENT, hasOverride: false, lastSavedAt: null };
+    if (!raw) {
+      const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY_V3);
+      if (!legacyRaw) {
+        return { data: DEFAULT_PROTOCOL_CONTENT, hasOverride: false, lastSavedAt: null };
+      }
+      const legacyParsed: unknown = JSON.parse(legacyRaw);
+      const merged = mergeStoredContent(legacyParsed);
+      const existingIds = new Set(merged.allianceContacts.map((item) => item.id));
+      const nextAlliances =
+        merged.allianceContacts.length < DEFAULT_PROTOCOL_CONTENT.allianceContacts.length
+          ? [
+              ...merged.allianceContacts,
+              ...DEFAULT_PROTOCOL_CONTENT.allianceContacts.filter(
+                (item) => item.id.startsWith("alliance-slot-") && !existingIds.has(item.id),
+              ),
+            ]
+          : merged.allianceContacts;
+      const migrated: ProtocolContentData = { ...merged, allianceContacts: nextAlliances };
+      let lastSavedAt: string | null = null;
+      try {
+        const metaRaw = window.localStorage.getItem(META_KEY);
+        if (metaRaw) {
+          const metaParsed: unknown = JSON.parse(metaRaw);
+          if (isRecord(metaParsed) && typeof metaParsed.lastSavedAt === "string") {
+            lastSavedAt = metaParsed.lastSavedAt;
+          }
+        }
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      } catch {
+        // Ignore migration persist error
+      }
+      return { data: migrated, hasOverride: true, lastSavedAt };
+    }
     const parsed: unknown = JSON.parse(raw);
     let lastSavedAt: string | null = null;
     try {

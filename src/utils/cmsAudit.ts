@@ -224,6 +224,24 @@ export function collectMediaAssets(content: ProtocolContentData): MediaAsset[] {
     });
   });
 
+  content.allianceContacts.forEach((alliance) => {
+    const logoSrc = alliance.logoSrc?.trim();
+    if (!logoSrc) return;
+    const logoAlt = alliance.logoAlt?.trim() || "";
+    assets.push({
+      id: `media-alliance-logo-${alliance.id}`,
+      kind: "logo",
+      source: classifySource(logoSrc),
+      location: "Alliances & Power",
+      label: `${alliance.allianceCode} · Logo`,
+      src: logoSrc,
+      alt: logoAlt,
+      hasAlt: logoAlt.length > 0,
+      tab: "recruitment",
+      estimatedBytes: estimateSrcBytes(logoSrc),
+    });
+  });
+
   content.playerStories.forEach((story) => {
     if (!story.imageSrc) return;
     assets.push({

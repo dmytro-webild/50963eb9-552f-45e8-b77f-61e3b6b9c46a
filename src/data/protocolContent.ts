@@ -203,6 +203,8 @@ export type AllianceContact = {
   focusLabel: string;
   status: RecruitmentStatus;
   globalPower?: number;
+  logoSrc?: string;
+  logoAlt?: string;
   contactLabel: string;
   contactHandle: string;
   contactHref?: string;
@@ -1125,6 +1127,90 @@ export const ALLIANCE_CONTACTS: AllianceContact[] = [
       "Recruiting competitive players ready to grow alongside State 778 from migration one. Looking for strong attendance on Duel weekends and Canyon/Siege pushes.",
     featured: false,
     isPlaceholder: false,
+  },
+  {
+    id: "alliance-slot-6",
+    allianceCode: "A06",
+    allianceName: "State 778 · Armored Shield",
+    focusLabel: "Editable Slot · Update Focus",
+    status: "Pending",
+    globalPower: undefined,
+    contactLabel: "Alliance Focus",
+    contactHandle: "Editable Slot · Update Focus",
+    notes:
+      "Placeholder roster slot for State 778 alliance #6. Edit the tag, alliance name, logo, focus, and global power in Alliance Management.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "alliance-slot-7",
+    allianceCode: "A07",
+    allianceName: "State 778 · Grid Formation",
+    focusLabel: "Editable Slot · Update Focus",
+    status: "Pending",
+    globalPower: undefined,
+    contactLabel: "Alliance Focus",
+    contactHandle: "Editable Slot · Update Focus",
+    notes:
+      "Placeholder roster slot for State 778 alliance #7. Edit the tag, alliance name, logo, focus, and global power in Alliance Management.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "alliance-slot-8",
+    allianceCode: "A08",
+    allianceName: "State 778 · Rally Staging",
+    focusLabel: "Editable Slot · Update Focus",
+    status: "Pending",
+    globalPower: undefined,
+    contactLabel: "Alliance Focus",
+    contactHandle: "Editable Slot · Update Focus",
+    notes:
+      "Placeholder roster slot for State 778 alliance #8. Edit the tag, alliance name, logo, focus, and global power in Alliance Management.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "alliance-slot-9",
+    allianceCode: "A09",
+    allianceName: "State 778 · Frontier Zone",
+    focusLabel: "Editable Slot · Update Focus",
+    status: "Pending",
+    globalPower: undefined,
+    contactLabel: "Alliance Focus",
+    contactHandle: "Editable Slot · Update Focus",
+    notes:
+      "Placeholder roster slot for State 778 alliance #9. Edit the tag, alliance name, logo, focus, and global power in Alliance Management.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "alliance-slot-10",
+    allianceCode: "A10",
+    allianceName: "State 778 · Capitol District",
+    focusLabel: "Editable Slot · Update Focus",
+    status: "Pending",
+    globalPower: undefined,
+    contactLabel: "Alliance Focus",
+    contactHandle: "Editable Slot · Update Focus",
+    notes:
+      "Placeholder roster slot for State 778 alliance #10. Edit the tag, alliance name, logo, focus, and global power in Alliance Management.",
+    featured: false,
+    isPlaceholder: true,
+  },
+  {
+    id: "alliance-slot-11",
+    allianceCode: "A11",
+    allianceName: "State 778 · Open Roster Slot",
+    focusLabel: "Editable Slot · Update Focus",
+    status: "Pending",
+    globalPower: undefined,
+    contactLabel: "Alliance Focus",
+    contactHandle: "Editable Slot · Update Focus",
+    notes:
+      "Placeholder roster slot for State 778 alliance #11. Edit the tag, alliance name, logo, focus, and global power in Alliance Management.",
+    featured: false,
+    isPlaceholder: true,
   },
 ];
 

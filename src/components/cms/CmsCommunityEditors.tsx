@@ -19,12 +19,12 @@ import type {
   PlayerStory,
   RecruitmentStatus,
 } from "@/data/protocolContent";
-import { PlayerAvatar } from "@/components/sections/testimonials/AllianceEmblem";
+import { AllianceEmblem, PlayerAvatar } from "@/components/sections/testimonials/AllianceEmblem";
 import {
   formatGlobalPower,
   formatGlobalPowerCompact,
 } from "@/components/sections/testimonials/allianceMeta";
-import { readPortraitFile } from "@/utils/portraitUpload";
+import { readCmsImageFile, readPortraitFile } from "@/utils/portraitUpload";
 import { isStoryPending } from "@/utils/cmsAudit";
 import {
   CmsCard,
@@ -1335,6 +1335,80 @@ export function RecruitmentEditor({
                     }
                     className={FIELD_CLASS}
                   />
+                </div>
+                <div className="flex flex-col gap-2 md:col-span-3">
+                  <span className={LABEL_CLASS}>Alliance Logo</span>
+                  <div className="flex flex-col gap-3 rounded-[var(--radius)] border border-foreground/12 bg-background/55 p-3 sm:flex-row sm:items-center">
+                    <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius)] border border-foreground/15 bg-muted p-1 text-accent">
+                      <AllianceEmblem
+                        code={contact.allianceCode}
+                        logoSrc={contact.logoSrc}
+                        logoAlt={contact.logoAlt}
+                        className={contact.logoSrc ? "size-full" : "size-7"}
+                      />
+                    </span>
+                    <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
+                      <input
+                        id={`rc-logo-${contact.id}`}
+                        type="url"
+                        placeholder="Paste logo URL or upload an image..."
+                        value={contact.logoSrc ?? ""}
+                        onChange={(e) => updateContact(contact.id, { logoSrc: e.target.value })}
+                        className={FIELD_CLASS}
+                      />
+                      <input
+                        id={`rc-logo-alt-${contact.id}`}
+                        type="text"
+                        placeholder={`${contact.allianceCode || "Alliance"} logo alt text`}
+                        value={contact.logoAlt ?? ""}
+                        onChange={(e) => updateContact(contact.id, { logoAlt: e.target.value })}
+                        className={FIELD_CLASS}
+                      />
+                    </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[var(--radius)] border border-accent/45 bg-accent/10 px-3 text-[0.68rem] font-bold uppercase tracking-[0.06em] text-accent transition-colors hover:bg-accent hover:text-accent-foreground">
+                        <ImagePlus className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>Upload</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            event.target.value = "";
+                            if (!file) return;
+                            void readCmsImageFile(file, {
+                              maxDimension: 256,
+                              quality: 0.88,
+                              mimeType: "image/webp",
+                            })
+                              .then((dataUrl) => {
+                                updateContact(contact.id, {
+                                  logoSrc: dataUrl,
+                                  logoAlt: contact.logoAlt?.trim() || `${contact.allianceCode} logo`,
+                                });
+                                onNotify("ok", `Updated logo for ${contact.allianceCode}.`);
+                              })
+                              .catch((err) => {
+                                onNotify(
+                                  "err",
+                                  err instanceof Error ? err.message : "Could not upload logo.",
+                                );
+                              });
+                          }}
+                        />
+                      </label>
+                      {contact.logoSrc && (
+                        <button
+                          type="button"
+                          onClick={() => updateContact(contact.id, { logoSrc: "", logoAlt: "" })}
+                          className="inline-flex min-h-[38px] items-center rounded-[var(--radius)] border border-foreground/20 px-2.5 text-[0.68rem] uppercase tracking-[0.05em] text-muted-foreground hover:text-foreground"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
                 <div className="flex flex-col gap-1.5 md:col-span-3">
                   <label htmlFor={`rc-notes-${contact.id}`} className={LABEL_CLASS}>Description / Notes</label>
