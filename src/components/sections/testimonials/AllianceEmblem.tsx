@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import Media from "@/components/kit/Media";
@@ -10,12 +11,47 @@ const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
 export function AllianceEmblem({
   code,
+  logoSrc,
+  logoAlt,
   className,
 }: {
   code: string;
+  logoSrc?: string;
+  logoAlt?: string;
   className?: string;
 }) {
   const normalized = code.trim().toUpperCase();
+  const trimmedLogo = logoSrc?.trim() ?? "";
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    setBrokenSrc(null);
+  }, [trimmedLogo]);
+
+  if (trimmedLogo && brokenSrc !== trimmedLogo) {
+    const isDataUrl = trimmedLogo.startsWith("data:");
+    const altText = logoAlt?.trim() || `${code.trim() || "Alliance"} logo`;
+    if (isDataUrl) {
+      return (
+        <img
+          src={trimmedLogo}
+          alt={altText}
+          onError={() => setBrokenSrc(trimmedLogo)}
+          className={cn("size-6 shrink-0 rounded-[calc(var(--radius)-1px)] object-contain", className)}
+        />
+      );
+    }
+    return (
+      <Media
+        src={trimmedLogo}
+        alt={altText}
+        loading="lazy"
+        decoding="async"
+        onError={() => setBrokenSrc(trimmedLogo)}
+        className={cn("size-6 shrink-0 rounded-[calc(var(--radius)-1px)] object-contain", className)}
+      />
+    );
+  }
 
   return (
     <svg

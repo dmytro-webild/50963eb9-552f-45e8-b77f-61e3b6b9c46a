@@ -116,6 +116,12 @@ const TestimonialsAlliancesEditorSection = ({
               />
             </button>
             <Link
+              to="/alliances"
+              className="btn-secondary min-h-[46px] px-4 text-[0.76rem]"
+            >
+              Alliance Manager
+            </Link>
+            <Link
               to="/admin?tab=testimonials-alliances"
               className="btn-secondary min-h-[46px] px-4 text-[0.76rem]"
             >
