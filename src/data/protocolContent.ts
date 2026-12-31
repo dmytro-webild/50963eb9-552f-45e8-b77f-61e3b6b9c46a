@@ -9,6 +9,7 @@ export type SectionVisibility = {
   migrationCenter: boolean;
   playerStories: boolean;
   metricsOverview: boolean;
+  stateMigrationGuide: boolean;
   faqGuide: boolean;
   recruitmentDirectory: boolean;
   contactCard: boolean;
@@ -230,6 +231,87 @@ export type CommunityShowcaseContent = {
   pillars: CommunityPillar[];
 };
 
+export type GuidePhase = {
+  id: string;
+  phaseNumber: string;
+  title: string;
+  subtitle: string;
+  description: string;
+};
+
+export type GuideDeadline = {
+  id: string;
+  value: string;
+  unit: string;
+  title: string;
+  description: string;
+};
+
+export type GuideRequirement = {
+  id: string;
+  title: string;
+  detail: string;
+};
+
+export type GuideArrivalCard = {
+  id: string;
+  category: string;
+  title: string;
+  description: string;
+};
+
+export type GuideFaqItem = {
+  id: string;
+  question: string;
+  answer: string;
+};
+
+export type GuideTierRow = {
+  id: string;
+  tier: string;
+  scoreRange: string;
+  passes: string;
+  note?: string;
+  highlighted?: boolean;
+};
+
+export type StateMigrationGuideContent = {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  phasesLabel: string;
+  phasesTitle: string;
+  phases: GuidePhase[];
+  deadlinesLabel: string;
+  deadlinesTitle: string;
+  deadlines: GuideDeadline[];
+  requirementsLabel: string;
+  requirementsTitle: string;
+  requirementsSubtitle: string;
+  requirements: GuideRequirement[];
+  arrivalLabel: string;
+  arrivalTitle: string;
+  arrivalCards: GuideArrivalCard[];
+  faqLabel: string;
+  faqTitle: string;
+  faqSubtitle: string;
+  faqItems: GuideFaqItem[];
+  tierTableLabel: string;
+  tierTableTitle: string;
+  tierTableEraBadge: string;
+  tierTableDisclaimer: string;
+  tierTableColumns: {
+    tier: string;
+    score: string;
+    passes: string;
+  };
+  tierRows: GuideTierRow[];
+  ctaPrimaryText: string;
+  ctaPrimaryHref: string;
+  ctaSecondaryText: string;
+  ctaSecondaryHref: string;
+};
+
 export type ProtocolContentData = {
   sectionVisibility: SectionVisibility;
   siteSettings: SiteSettingsContent;
@@ -243,6 +325,7 @@ export type ProtocolContentData = {
   migrationCenter: MigrationCenterHeaderContent;
   playerStories: PlayerStory[];
   metricsOverview: MetricsOverviewContent;
+  stateMigrationGuide: StateMigrationGuideContent;
   faqCategories: FaqCategory[];
   faqItems: FaqItem[];
   allianceContacts: AllianceContact[];
@@ -264,6 +347,7 @@ export const SECTION_VISIBILITY: SectionVisibility = {
   migrationCenter: true,
   playerStories: true,
   metricsOverview: true,
+  stateMigrationGuide: true,
   faqGuide: true,
   recruitmentDirectory: true,
   contactCard: true,
@@ -1087,6 +1171,248 @@ export const CONVERSION_JOURNEY_STEPS: JourneyStep[] = [
   },
 ];
 
+export const STATE_MIGRATION_GUIDE_CONTENT: StateMigrationGuideContent = {
+  eyebrow: "Field Briefing · Protocol 778",
+  title: "State Migration Guide",
+  subtitle:
+    "Your complete operational briefing for transferring into State 778—from phase timing and hard cooldowns to eligibility checks, post-arrival resets, and historical bracket references.",
+  phasesLabel: "01",
+  phasesTitle: "The Three Phases",
+  phases: [
+    {
+      id: "guide-phase-1",
+      phaseNumber: "Phase I",
+      title: "Preparation",
+      subtitle: "Recon & Diplomacy",
+      description:
+        "Scout candidate destination states, compare leadership standards and alliance schedules, and open direct conversations with sitting Presidents. This is purely a planning window—no formal applications are sent yet.",
+    },
+    {
+      id: "guide-phase-2",
+      phaseNumber: "Phase II",
+      title: "Invitation",
+      subtitle: "Identity Assignment",
+      description:
+        "Destination Presidents issue official invites to commanders from eligible states, which locks in each player's migration identity. Intermediate, Advanced, and Elite accounts may also request entry through a Special Immigration Application.",
+    },
+    {
+      id: "guide-phase-3",
+      phaseNumber: "Phase III",
+      title: "Migration",
+      subtitle: "Transfer Execution",
+      description:
+        "Regular-bracket commanders may relocate freely while open Regular capacity remains available. Every higher bracket requires either a formal President invitation or an approved Special Immigration Application to cross over.",
+    },
+  ],
+  deadlinesLabel: "02",
+  deadlinesTitle: "Critical Deadlines",
+  deadlines: [
+    {
+      id: "guide-deadline-1",
+      value: "24",
+      unit: "Hours",
+      title: "Expiry Window",
+      description:
+        "Unclaimed invitations and pending applications expire automatically after 24 hours. Monitor your inbox closely once Phase II begins.",
+    },
+    {
+      id: "guide-deadline-2",
+      value: "20",
+      unit: "Minutes",
+      title: "Rejection Cooldown",
+      description:
+        "If an application is declined, a mandatory 20-minute waiting period applies before you can submit another request.",
+    },
+    {
+      id: "guide-deadline-3",
+      value: "30",
+      unit: "Days",
+      title: "Post-Transfer Lockout",
+      description:
+        "Completing a transfer starts a 30-day migration restriction before the same commander account is eligible to move states again.",
+    },
+  ],
+  requirementsLabel: "03",
+  requirementsTitle: "Migration Requirements",
+  requirementsSubtitle:
+    "Confirm every pre-transfer condition below before attempting your jump into State 778.",
+  requirements: [
+    {
+      id: "guide-req-1",
+      title: "Authorized Migration Status",
+      detail:
+        "Hold Regular identity while Free Migration slots remain open, or carry a valid invitation or approved application.",
+    },
+    {
+      id: "guide-req-2",
+      title: "Headquarters Threshold",
+      detail:
+        "Ensure your Headquarters meets the minimum level enforced by the active migration event.",
+    },
+    {
+      id: "guide-req-3",
+      title: "Zero Active Deployments or Combat",
+      detail:
+        "Clear all ongoing battles involving your HQ and recall every march or squad deployed outside your base.",
+    },
+    {
+      id: "guide-req-4",
+      title: "No Sitting Presidency",
+      detail:
+        "Accounts currently serving as President of any state cannot transfer until stepping out of office.",
+    },
+    {
+      id: "guide-req-5",
+      title: "Single Transfer Per Round",
+      detail:
+        "You must not have already completed a state migration during the current active event round.",
+    },
+    {
+      id: "guide-req-6",
+      title: "Leave Current Alliance",
+      detail:
+        "Exit your existing alliance roster cleanly before triggering your departure to State 778.",
+    },
+  ],
+  arrivalLabel: "04",
+  arrivalTitle: "After Arrival",
+  arrivalCards: [
+    {
+      id: "guide-arrival-1",
+      category: "Defense",
+      title: "Peace Shield",
+      description:
+        "Complimentary protective shielding engages automatically the moment your base lands in the new state.",
+    },
+    {
+      id: "guide-arrival-2",
+      category: "Leaderboards",
+      title: "State Rankings",
+      description:
+        "Your name is removed from your former state's ladders and enrolled directly into State 778's ranking tables.",
+    },
+    {
+      id: "guide-arrival-3",
+      category: "PvP Cycle",
+      title: "Arena",
+      description:
+        "Week one places you in Silver Arena. Eligibility for Peak Arena in week two is evaluated using total Hero Power.",
+    },
+    {
+      id: "guide-arrival-4",
+      category: "Weekly Event",
+      title: "Alliance Duel",
+      description:
+        "Personal Duel points reset upon transfer and personal milestone chests become available to earn again.",
+    },
+    {
+      id: "guide-arrival-5",
+      category: "Daily Event",
+      title: "Personal Preparedness",
+      description:
+        "Individual preparedness progress resets cleanly and associated point reward chests refresh.",
+    },
+    {
+      id: "guide-arrival-6",
+      category: "Operations",
+      title: "Bounty Missions",
+      description:
+        "Previously dispatched bounty runs complete instantaneously on arrival—open the board to claim your payouts.",
+    },
+    {
+      id: "guide-arrival-7",
+      category: "Logistics",
+      title: "Intercity Trade",
+      description:
+        "Any trade trucks still on the road finish their route immediately so you can collect rewards right away.",
+    },
+  ],
+  faqLabel: "05",
+  faqTitle: "Migration FAQ",
+  faqSubtitle:
+    "Clear operational notes on how community score estimates behave, what governs tier placement, and why in-game confirmation always comes first.",
+  faqItems: [
+    {
+      id: "guide-faq-1",
+      question: "How is the migration score estimated?",
+      answer:
+        "The estimate evaluates four core account pillars: Building Power, Tech Power, Hero Power, and Mod Vehicle Power. Hero and Mod Vehicle progression carry the strongest influence, while Building and Tech contribute a smaller share. Troop Power is excluded from the estimate.",
+    },
+    {
+      id: "guide-faq-2",
+      question: "How are the migration tiers defined?",
+      answer:
+        "Accounts are grouped into four brackets—Regular, Intermediate, Advanced, and Elite—based on migration score. Your assigned bracket determines both your required Migration Pass count and whether you can enter through open Regular slots or need a President invitation or approved application.",
+    },
+    {
+      id: "guide-faq-3",
+      question: "How reliable is the community score estimate?",
+      answer:
+        "This estimate is an experimental community planning tool, not an official game formula. The live in-game migration screen is always the final authority—confirm your exact assigned identity and pass requirement inside the game before spending passes, especially if your account sits close to a tier boundary.",
+    },
+    {
+      id: "guide-faq-4",
+      question: "What do Elite commanders need to migrate?",
+      answer:
+        "Elite accounts cannot enter during open Regular transfers. You must secure either a direct invitation from the destination state's President or an approved Special Immigration Application, meet the live pass requirement, and satisfy every standard transfer check.",
+    },
+    {
+      id: "guide-faq-5",
+      question: "Can I lower my migration score by losing troops or dropping power?",
+      answer:
+        "No. Migration evaluation tracks your highest recorded eligible power profile rather than momentary dips. Losing troops, resetting formations, or letting current power drop will not reduce your score or move you into a cheaper pass tier.",
+    },
+  ],
+  tierTableLabel: "06",
+  tierTableTitle: "Historical Tier Reference",
+  tierTableEraBadge: "S1–S2 (Before S3)",
+  tierTableDisclaimer:
+    "These figures are season-specific historical reference thresholds for S1–S2 (Before S3), not permanent universal values. Always verify your live bracket and pass cost in the in-game migration interface before committing passes.",
+  tierTableColumns: {
+    tier: "Tier",
+    score: "Score Range",
+    passes: "Passes",
+  },
+  tierRows: [
+    {
+      id: "guide-tier-elite",
+      tier: "Elite",
+      scoreRange: "Above 100M",
+      passes: "50",
+      note: "Invitation or approved application required",
+      highlighted: true,
+    },
+    {
+      id: "guide-tier-advanced",
+      tier: "Advanced",
+      scoreRange: "40M–100M",
+      passes: "20",
+      note: "Invitation or approved application required",
+      highlighted: false,
+    },
+    {
+      id: "guide-tier-intermediate",
+      tier: "Intermediate",
+      scoreRange: "20M–below 40M",
+      passes: "15",
+      note: "Special application or invitation",
+      highlighted: false,
+    },
+    {
+      id: "guide-tier-regular",
+      tier: "Regular",
+      scoreRange: "Below 20M",
+      passes: "10",
+      note: "Eligible for free migration when slots remain",
+      highlighted: false,
+    },
+  ],
+  ctaPrimaryText: "Calculate Your Tier",
+  ctaPrimaryHref: "#migration-center",
+  ctaSecondaryText: "Apply for State 778",
+  ctaSecondaryHref: "#migration-application",
+};
+
 export const DEFAULT_PROTOCOL_CONTENT: ProtocolContentData = {
   sectionVisibility: SECTION_VISIBILITY,
   siteSettings: SITE_SETTINGS,
@@ -1100,6 +1426,7 @@ export const DEFAULT_PROTOCOL_CONTENT: ProtocolContentData = {
   migrationCenter: MIGRATION_CENTER_HEADER,
   playerStories: PLAYER_STORIES,
   metricsOverview: METRICS_OVERVIEW_CONTENT,
+  stateMigrationGuide: STATE_MIGRATION_GUIDE_CONTENT,
   faqCategories: FAQ_CATEGORIES,
   faqItems: FAQ_ITEMS,
   allianceContacts: ALLIANCE_CONTACTS,

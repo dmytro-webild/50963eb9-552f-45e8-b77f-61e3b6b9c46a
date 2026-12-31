@@ -20,6 +20,7 @@ import {
   LayoutGrid,
   ListChecks,
   Mail,
+  Map as MapIcon,
   MessageSquareQuote,
   Quote,
   Radio,
@@ -62,6 +63,7 @@ import {
   StoriesEditor,
 } from "@/components/cms/CmsCommunityEditors";
 import { CmsTestimonialsAlliancesStudio } from "@/components/cms/CmsTestimonialsAlliancesStudio";
+import { CmsStateMigrationGuideEditor } from "@/components/cms/CmsStateMigrationGuideEditor";
 import { cn, formatRelativeTime } from "@/components/cms/cmsStyles";
 import type { SectionVisibility } from "@/data/protocolContent";
 
@@ -91,6 +93,7 @@ const NAV_ENTRIES: NavEntry[] = [
   { id: "testimonials-alliances", label: "Testimonials & Alliances", group: "Site & Sections", icon: MessageSquareQuote },
   { id: "stories", label: "Testimonials", group: "Site & Sections", icon: MessageSquareQuote, visibilityKey: "playerStories" },
   { id: "metrics", label: "Metrics", group: "Site & Sections", icon: BarChart3, visibilityKey: "metricsOverview" },
+  { id: "migration-guide", label: "Migration Guide", group: "Site & Sections", icon: MapIcon, visibilityKey: "stateMigrationGuide" },
   { id: "faq", label: "FAQ Guide", group: "Site & Sections", icon: BookOpen, visibilityKey: "faqGuide" },
   { id: "recruitment", label: "Alliances & Power", group: "Site & Sections", icon: Radio, visibilityKey: "recruitmentDirectory" },
   { id: "contact", label: "Contact Form", group: "Site & Sections", icon: Mail, visibilityKey: "contactCard" },
@@ -301,6 +304,8 @@ export default function AdminPage() {
         return <StoriesEditor onNotify={notify} focusItemId={focusItemId} />;
       case "metrics":
         return <MetricsEditor onNotify={notify} />;
+      case "migration-guide":
+        return <CmsStateMigrationGuideEditor onNotify={notify} focusItemId={focusItemId} />;
       case "faq":
         return <FaqEditor onNotify={notify} focusItemId={focusItemId} />;
       case "recruitment":

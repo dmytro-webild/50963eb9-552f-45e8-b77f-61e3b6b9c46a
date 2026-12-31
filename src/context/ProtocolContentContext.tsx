@@ -16,6 +16,7 @@ import {
   type ProtocolContentData,
   type SectionVisibility,
   type SiteSettingsContent,
+  type StateMigrationGuideContent,
   type StatementSectionContent,
   type TierReferenceContent,
 } from "@/data/protocolContent";
@@ -66,6 +67,7 @@ function mergeStoredContent(raw: unknown, base: ProtocolContentData = DEFAULT_PR
     migrationCenter: asBoolean(visRaw.migrationCenter, base.sectionVisibility.migrationCenter),
     playerStories: asBoolean(visRaw.playerStories, base.sectionVisibility.playerStories),
     metricsOverview: asBoolean(visRaw.metricsOverview, base.sectionVisibility.metricsOverview),
+    stateMigrationGuide: asBoolean(visRaw.stateMigrationGuide, base.sectionVisibility.stateMigrationGuide),
     faqGuide: asBoolean(visRaw.faqGuide, base.sectionVisibility.faqGuide),
     recruitmentDirectory: asBoolean(visRaw.recruitmentDirectory, base.sectionVisibility.recruitmentDirectory),
     contactCard: asBoolean(visRaw.contactCard, base.sectionVisibility.contactCard),
@@ -174,6 +176,57 @@ function mergeStoredContent(raw: unknown, base: ProtocolContentData = DEFAULT_PR
       : base.metricsOverview.items,
   };
 
+  const guideRaw = isRecord(raw.stateMigrationGuide) ? raw.stateMigrationGuide : {};
+  const guideColsRaw = isRecord(guideRaw.tierTableColumns) ? guideRaw.tierTableColumns : {};
+  const stateMigrationGuide: StateMigrationGuideContent = {
+    eyebrow: asString(guideRaw.eyebrow, base.stateMigrationGuide.eyebrow),
+    title: asString(guideRaw.title, base.stateMigrationGuide.title),
+    subtitle: asString(guideRaw.subtitle, base.stateMigrationGuide.subtitle),
+    phasesLabel: asString(guideRaw.phasesLabel, base.stateMigrationGuide.phasesLabel),
+    phasesTitle: asString(guideRaw.phasesTitle, base.stateMigrationGuide.phasesTitle),
+    phases: Array.isArray(guideRaw.phases)
+      ? (guideRaw.phases as StateMigrationGuideContent["phases"])
+      : base.stateMigrationGuide.phases,
+    deadlinesLabel: asString(guideRaw.deadlinesLabel, base.stateMigrationGuide.deadlinesLabel),
+    deadlinesTitle: asString(guideRaw.deadlinesTitle, base.stateMigrationGuide.deadlinesTitle),
+    deadlines: Array.isArray(guideRaw.deadlines)
+      ? (guideRaw.deadlines as StateMigrationGuideContent["deadlines"])
+      : base.stateMigrationGuide.deadlines,
+    requirementsLabel: asString(guideRaw.requirementsLabel, base.stateMigrationGuide.requirementsLabel),
+    requirementsTitle: asString(guideRaw.requirementsTitle, base.stateMigrationGuide.requirementsTitle),
+    requirementsSubtitle: asString(guideRaw.requirementsSubtitle, base.stateMigrationGuide.requirementsSubtitle),
+    requirements: Array.isArray(guideRaw.requirements)
+      ? (guideRaw.requirements as StateMigrationGuideContent["requirements"])
+      : base.stateMigrationGuide.requirements,
+    arrivalLabel: asString(guideRaw.arrivalLabel, base.stateMigrationGuide.arrivalLabel),
+    arrivalTitle: asString(guideRaw.arrivalTitle, base.stateMigrationGuide.arrivalTitle),
+    arrivalCards: Array.isArray(guideRaw.arrivalCards)
+      ? (guideRaw.arrivalCards as StateMigrationGuideContent["arrivalCards"])
+      : base.stateMigrationGuide.arrivalCards,
+    faqLabel: asString(guideRaw.faqLabel, base.stateMigrationGuide.faqLabel),
+    faqTitle: asString(guideRaw.faqTitle, base.stateMigrationGuide.faqTitle),
+    faqSubtitle: asString(guideRaw.faqSubtitle, base.stateMigrationGuide.faqSubtitle),
+    faqItems: Array.isArray(guideRaw.faqItems)
+      ? (guideRaw.faqItems as StateMigrationGuideContent["faqItems"])
+      : base.stateMigrationGuide.faqItems,
+    tierTableLabel: asString(guideRaw.tierTableLabel, base.stateMigrationGuide.tierTableLabel),
+    tierTableTitle: asString(guideRaw.tierTableTitle, base.stateMigrationGuide.tierTableTitle),
+    tierTableEraBadge: asString(guideRaw.tierTableEraBadge, base.stateMigrationGuide.tierTableEraBadge),
+    tierTableDisclaimer: asString(guideRaw.tierTableDisclaimer, base.stateMigrationGuide.tierTableDisclaimer),
+    tierTableColumns: {
+      tier: asString(guideColsRaw.tier, base.stateMigrationGuide.tierTableColumns.tier),
+      score: asString(guideColsRaw.score, base.stateMigrationGuide.tierTableColumns.score),
+      passes: asString(guideColsRaw.passes, base.stateMigrationGuide.tierTableColumns.passes),
+    },
+    tierRows: Array.isArray(guideRaw.tierRows)
+      ? (guideRaw.tierRows as StateMigrationGuideContent["tierRows"])
+      : base.stateMigrationGuide.tierRows,
+    ctaPrimaryText: asString(guideRaw.ctaPrimaryText, base.stateMigrationGuide.ctaPrimaryText),
+    ctaPrimaryHref: asString(guideRaw.ctaPrimaryHref, base.stateMigrationGuide.ctaPrimaryHref),
+    ctaSecondaryText: asString(guideRaw.ctaSecondaryText, base.stateMigrationGuide.ctaSecondaryText),
+    ctaSecondaryHref: asString(guideRaw.ctaSecondaryHref, base.stateMigrationGuide.ctaSecondaryHref),
+  };
+
   const faqCategories: FaqCategory[] = Array.isArray(raw.faqCategories)
     ? (raw.faqCategories as FaqCategory[])
     : base.faqCategories;
@@ -217,6 +270,7 @@ function mergeStoredContent(raw: unknown, base: ProtocolContentData = DEFAULT_PR
     migrationCenter,
     playerStories,
     metricsOverview,
+    stateMigrationGuide,
     faqCategories,
     faqItems,
     allianceContacts,

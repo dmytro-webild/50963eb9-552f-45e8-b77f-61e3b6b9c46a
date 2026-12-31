@@ -8,6 +8,7 @@ import PricingLineColumns from "@/components/sections/pricing/PricingLineColumns
 import MigrationIntelligenceCenter from "@/components/sections/migration/MigrationIntelligenceCenter";
 import PlayerStories from "@/components/sections/testimonials/PlayerStories";
 import MetricsOdometerColumns from "@/components/sections/metrics/MetricsOdometerColumns";
+import StateMigrationGuide from "@/components/sections/guide/StateMigrationGuide";
 import FaqMigrationGuide from "@/components/sections/faq/FaqMigrationGuide";
 import AllianceRecruitmentContact from "@/components/sections/contact/AllianceRecruitmentContact";
 import TestimonialsAlliancesEditorSection from "@/components/sections/community/TestimonialsAlliancesEditorSection";
@@ -28,6 +29,7 @@ export default function HomePage() {
     migrationCenter,
     playerStories,
     metricsOverview,
+    stateMigrationGuide,
     faqCategories,
     faqItems,
     allianceContacts,
@@ -239,6 +241,17 @@ export default function HomePage() {
             }))}
             ariaLabel={metricsOverview.ariaLabel}
           />
+        </div>
+      )}
+
+      {sectionVisibility.stateMigrationGuide && (
+        <div
+          id="state-migration-guide"
+          data-webild-section="StateMigrationGuide"
+          data-webild-section-id="StateMigrationGuide-1"
+          data-section="state-migration-guide"
+        >
+          <StateMigrationGuide guide={stateMigrationGuide} />
         </div>
       )}
 
