@@ -357,7 +357,7 @@ export const SITE_SETTINGS: SiteSettingsContent = {
 export const HERO_CONTENT: HeroSectionContent = {
   title: "PROTOCOL 778",
   description:
-    "Our very first migration is open. Leave burned-out drama, rogue whales, and dead VS weeks behind—calculate your S1–S2 pass tier right below and claim your spot in a coordinated state.",
+    "Our very first migration is open. Leave burned out drama, rogue whales, and dead VS weeks behind, calculate your S1 and S2 pass tier right below and claim your spot in a coordinated state.",
   videoSrc:
     "https://storage.googleapis.com/webild/users/user_3OBPAKAO9IBJGM6y69s72hveZgH/generated/videos/first-build-50963eb9-552f-45e8-b77f-61e3b6b9c46a-1798614847888.mp4",
   imageSrc: "https://img.b2bpic.net/free-photo/control-table-spacecraft-from-inside_23-2151828218.jpg",
