@@ -18,6 +18,7 @@ export type CmsTabId =
   | "faq"
   | "recruitment"
   | "testimonials-alliances"
+  | "transmissions"
   | "contact"
   | "media"
   | "history";

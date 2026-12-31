@@ -31,6 +31,7 @@ import {
   Sparkles,
   Undo2,
   Users,
+  Wifi,
   X,
 } from "lucide-react";
 import { useProtocolContent } from "@/context/useProtocolContent";
@@ -65,6 +66,7 @@ import {
 } from "@/components/cms/CmsCommunityEditors";
 import { CmsTestimonialsAlliancesStudio } from "@/components/cms/CmsTestimonialsAlliancesStudio";
 import { CmsStateMigrationGuideEditor } from "@/components/cms/CmsStateMigrationGuideEditor";
+import { CmsTransmissionsEditor } from "@/components/cms/CmsTransmissionsEditor";
 import { cn, formatRelativeTime } from "@/components/cms/cmsStyles";
 import type { SectionVisibility } from "@/data/protocolContent";
 
@@ -112,6 +114,7 @@ const NAV_ENTRIES: NavEntry[] = [
   { id: "testimonials-alliances", label: "Voices & Alliances", group: "community", icon: MessageSquareQuote },
   { id: "stories", label: "Testimonials", group: "community", icon: MessageSquareQuote, visibilityKey: "playerStories" },
   { id: "recruitment", label: "Alliances & Power", group: "community", icon: Radio, visibilityKey: "recruitmentDirectory" },
+  { id: "transmissions", label: "778 Transmissions", group: "community", icon: Wifi },
 
   { id: "tiers", label: "Tier Reference", group: "guides", icon: Layers, visibilityKey: "tierReference" },
   { id: "metrics", label: "Metrics", group: "guides", icon: BarChart3, visibilityKey: "metricsOverview" },
@@ -552,6 +555,8 @@ export default function AdminPage() {
         return <FaqEditor onNotify={notify} focusItemId={focusItemId} />;
       case "recruitment":
         return <RecruitmentEditor onNotify={notify} focusItemId={focusItemId} />;
+      case "transmissions":
+        return <CmsTransmissionsEditor onNotify={notify} />;
       case "contact":
         return <ContactCardEditor onNotify={notify} />;
       case "media":
