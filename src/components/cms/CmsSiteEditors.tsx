@@ -4,7 +4,6 @@ import { useProtocolContent } from "@/context/useProtocolContent";
 import type { SectionVisibility } from "@/data/protocolContent";
 import {
   CmsCard,
-  CmsEmptyState,
   CmsImageField,
   CmsSectionHeader,
 } from "@/components/cms/CmsPrimitives";
@@ -27,7 +26,6 @@ const VISIBILITY_META: {
   { key: "planSteps", label: "Plan Your Move Steps", description: "5-row editorial showcase guiding visitors into State 778." },
   { key: "conversionJourney", label: "Conversion Journey Strip", description: "Compact 5-step anchor navigation strip." },
   { key: "communityShowcase", label: "Community Showcase", description: "Panoramic visual and community pillars." },
-  { key: "alliancesGallery", label: "Alliances Gallery", description: "Radial visual showcase of State 778 alliances." },
   { key: "tierReference", label: "Migration Tier Reference", description: "3-column tier summary and editable checklists." },
   { key: "migrationCenter", label: "Migration Intelligence Center", description: "S1–S2 tier estimator calculator and intake application form." },
   { key: "playerStories", label: "What Our Players Say", description: "Player testimonials with alliance badges and approval states." },
@@ -184,7 +182,7 @@ export function SiteSettingsEditor({ onNotify }: { onNotify: NotifyFn }) {
             type="text"
             value={s.navCtaHref}
             onChange={(e) => patch({ navCtaHref: e.target.value })}
-            placeholder="#gallery"
+            placeholder="#recruitment"
             className={FIELD_CLASS}
           />
         </div>
@@ -909,122 +907,6 @@ export function JourneyStepsEditor({ onNotify }: { onNotify: NotifyFn }) {
   );
 }
 
-export function GalleryEditor({ onNotify }: { onNotify: NotifyFn }) {
-  const { content, updateSection, resetSection } = useProtocolContent();
-  const data = content.alliancesGallery;
-  const [openId, setOpenId] = useState<string | null>(data.items[0]?.id ?? null);
-  const patch = (next: Partial<typeof data>) => updateSection("alliancesGallery", { ...data, ...next });
-
-  return (
-    <div className="flex flex-col gap-5">
-      <CmsSectionHeader
-        eyebrow="Homepage Section"
-        title="Alliances Gallery"
-        description={`${data.items.length} visual cards displayed in the radial alliances gallery. Upload custom alliance banners, reorder slides, or update alt descriptions.`}
-        onReset={() => {
-          resetSection("alliancesGallery");
-          onNotify("ok", "Restored default gallery items.");
-        }}
-        actions={
-          <button
-            type="button"
-            onClick={() => {
-              const id = makeId("gal");
-              patch({
-                items: [
-                  ...data.items,
-                  {
-                    id,
-                    name: `Alliance ${String(data.items.length + 1).padStart(2, "0")}`,
-                    imageSrc: "",
-                    imageAlt: "",
-                  },
-                ],
-              });
-              setOpenId(id);
-            }}
-            className="btn-primary min-h-[40px] px-4 text-[0.74rem]"
-          >
-            <Plus className="size-4 shrink-0" aria-hidden="true" />
-            <span>Add Slide</span>
-          </button>
-        }
-      />
-
-      <div className="rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-5">
-        <label htmlFor="gal-title" className={LABEL_CLASS}>Gallery Section Title</label>
-        <input
-          id="gal-title"
-          type="text"
-          value={data.title}
-          onChange={(e) => patch({ title: e.target.value })}
-          className={cn(FIELD_CLASS, "mt-1.5 max-w-md")}
-        />
-      </div>
-
-      {data.items.length === 0 ? (
-        <CmsEmptyState title="No Gallery Slides" description="Click Add Slide to create an alliance visual." />
-      ) : (
-        <div className="flex flex-col gap-3">
-          {data.items.map((item, idx) => (
-            <CmsCard
-              key={item.id}
-              title={item.name?.trim() || `Slide ${idx + 1}`}
-              subtitle={item.imageAlt || "No alt text yet"}
-              leading={
-                <div className="size-10 overflow-hidden rounded-[var(--radius)] border border-foreground/15 bg-background">
-                  {item.imageSrc && (
-                    <img src={item.imageSrc} alt={item.imageAlt || ""} className="size-full object-cover" />
-                  )}
-                </div>
-              }
-              expanded={openId === item.id}
-              onToggleExpand={() => setOpenId(openId === item.id ? null : item.id)}
-              canMoveUp={idx > 0}
-              canMoveDown={idx < data.items.length - 1}
-              onMoveUp={() => patch({ items: moveItem(data.items, idx, idx - 1) })}
-              onMoveDown={() => patch({ items: moveItem(data.items, idx, idx + 1) })}
-              onDuplicate={() => {
-                const copy = { ...item, id: makeId("gal"), name: `${item.name ?? "Slide"} (Copy)` };
-                patch({ items: [...data.items.slice(0, idx + 1), copy, ...data.items.slice(idx + 1)] });
-                setOpenId(copy.id);
-              }}
-              onDelete={() => patch({ items: data.items.filter((g) => g.id !== item.id) })}
-            >
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor={`g-name-${item.id}`} className={LABEL_CLASS}>Internal Label / Alliance Name</label>
-                <input
-                  id={`g-name-${item.id}`}
-                  type="text"
-                  value={item.name ?? ""}
-                  onChange={(e) =>
-                    patch({ items: data.items.map((g) => (g.id === item.id ? { ...g, name: e.target.value } : g)) })
-                  }
-                  className={cn(FIELD_CLASS, "max-w-sm")}
-                />
-              </div>
-              <CmsImageField
-                idPrefix={`g-img-${item.id}`}
-                label="Slide Image"
-                src={item.imageSrc}
-                alt={item.imageAlt}
-                maxDimension={960}
-                onChangeSrc={(imageSrc) =>
-                  patch({ items: data.items.map((g) => (g.id === item.id ? { ...g, imageSrc } : g)) })
-                }
-                onChangeAlt={(imageAlt) =>
-                  patch({ items: data.items.map((g) => (g.id === item.id ? { ...g, imageAlt } : g)) })
-                }
-                onNotify={onNotify}
-              />
-            </CmsCard>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function TierReferenceEditor({ onNotify }: { onNotify: NotifyFn }) {
   const { content, updateSection, resetSection } = useProtocolContent();
   const data = content.tierReference;
@@ -1057,7 +939,7 @@ export function TierReferenceEditor({ onNotify }: { onNotify: NotifyFn }) {
                     description: "",
                     features: ["Checklist item"],
                     ctaText: "View alliances",
-                    ctaHref: "#gallery",
+                    ctaHref: "#recruitment",
                     featured: false,
                   },
                 ],

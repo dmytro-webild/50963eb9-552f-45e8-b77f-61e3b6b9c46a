@@ -64,7 +64,7 @@ const CommunityShowcase = ({
               <a href="#migration-center" className="btn-primary group min-h-[48px] w-full sm:w-auto">
                 <NickhoRollLabel text="Check Your Migration Tier" />
               </a>
-              <a href="#gallery" className="btn-secondary group min-h-[48px] w-full sm:w-auto">
+              <a href="#recruitment" className="btn-secondary group min-h-[48px] w-full sm:w-auto">
                 <NickhoRollLabel text="Explore Alliances" />
               </a>
             </div>

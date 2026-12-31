@@ -10,7 +10,6 @@ export type CmsTabId =
   | "plan"
   | "journey"
   | "community"
-  | "gallery"
   | "tiers"
   | "migration"
   | "stories"
@@ -205,22 +204,6 @@ export function collectMediaAssets(content: ProtocolContentData): MediaAsset[] {
       hasAlt: pillar.imageAlt.trim().length > 0,
       tab: "community",
       estimatedBytes: estimateSrcBytes(pillar.imageSrc),
-    });
-  });
-
-  content.alliancesGallery.items.forEach((item, idx) => {
-    if (!item.imageSrc) return;
-    assets.push({
-      id: `media-gallery-${item.id}`,
-      kind: "image",
-      source: classifySource(item.imageSrc),
-      location: "Alliances Gallery",
-      label: item.name?.trim() || `Gallery Slide ${idx + 1}`,
-      src: item.imageSrc,
-      alt: item.imageAlt,
-      hasAlt: item.imageAlt.trim().length > 0,
-      tab: "gallery",
-      estimatedBytes: estimateSrcBytes(item.imageSrc),
     });
   });
 
@@ -509,15 +492,6 @@ export function searchAllContent(content: ProtocolContentData, rawQuery: string)
   );
   content.communityShowcase.pillars.forEach((p) =>
     pushIfMatch("community", "Community Pillar", p.title, `${p.description} ${p.highlights.join(" ")}`, p.id),
-  );
-  content.alliancesGallery.items.forEach((g, idx) =>
-    pushIfMatch(
-      "gallery",
-      "Gallery",
-      g.name || `Alliance Slide ${idx + 1}`,
-      g.imageAlt,
-      g.id,
-    ),
   );
   content.tierReference.items.forEach((t) =>
     pushIfMatch("tiers", "Tier Reference", `${t.name} (${t.price})`, `${t.description} ${t.features.join(" ")}`, t.id),

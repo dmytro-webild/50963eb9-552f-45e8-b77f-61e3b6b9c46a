@@ -71,46 +71,46 @@ export function CmsMediaLibrary({
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <CmsSectionHeader
         eyebrow="Studio Tool"
         title="Media Library"
         description="Inspect every photo, portrait, logo, and video clip active across the website. Jump straight to any section to replace imagery or update alt text."
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="flex items-center gap-3 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-4">
-          <Layers className="size-5 shrink-0 text-accent" aria-hidden="true" />
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <div className="cms-glass flex items-center gap-3 rounded-[var(--radius-card)] p-3.5">
+          <Layers className="size-4 shrink-0 text-accent" aria-hidden="true" />
           <div>
-            <p className="font-[family-name:var(--font-heading)] text-[1.45rem] leading-none text-foreground tabular-nums">
+            <p className="font-[family-name:var(--font-heading)] text-[1.35rem] leading-none text-foreground tabular-nums">
               {assets.length}
             </p>
-            <p className="mt-1 text-[0.72rem] text-muted-foreground">Total referenced assets</p>
+            <p className="mt-0.5 text-[0.7rem] text-muted-foreground">Total referenced assets</p>
           </div>
         </div>
-        <div className="flex items-center gap-3 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-4">
-          <ImageIcon className="size-5 shrink-0 text-accent" aria-hidden="true" />
+        <div className="cms-glass flex items-center gap-3 rounded-[var(--radius-card)] p-3.5">
+          <ImageIcon className="size-4 shrink-0 text-accent" aria-hidden="true" />
           <div>
-            <p className="font-[family-name:var(--font-heading)] text-[1.45rem] leading-none text-foreground tabular-nums">
+            <p className="font-[family-name:var(--font-heading)] text-[1.35rem] leading-none text-foreground tabular-nums">
               {counts.missingAlt}
             </p>
-            <p className="mt-1 text-[0.72rem] text-muted-foreground">Images missing alt text</p>
+            <p className="mt-0.5 text-[0.7rem] text-muted-foreground">Images missing alt text</p>
           </div>
         </div>
-        <div className="flex items-center gap-3 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30 p-4">
-          <HardDrive className="size-5 shrink-0 text-accent" aria-hidden="true" />
+        <div className="cms-glass flex items-center gap-3 rounded-[var(--radius-card)] p-3.5">
+          <HardDrive className="size-4 shrink-0 text-accent" aria-hidden="true" />
           <div>
-            <p className="font-[family-name:var(--font-heading)] text-[1.45rem] leading-none text-foreground tabular-nums">
+            <p className="font-[family-name:var(--font-heading)] text-[1.35rem] leading-none text-foreground tabular-nums">
               {formatBytes(counts.uploadedBytes)}
             </p>
-            <p className="mt-1 text-[0.72rem] text-muted-foreground">
-              Local uploads ({formatBytes(storageBytes)} total saved)
+            <p className="mt-0.5 text-[0.7rem] text-muted-foreground">
+              Local uploads ({formatBytes(storageBytes)} total)
             </p>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {filterButtons.map((btn) => (
           <button
             key={btn.id}
@@ -118,14 +118,14 @@ export function CmsMediaLibrary({
             aria-pressed={filter === btn.id}
             onClick={() => setFilter(btn.id)}
             className={cn(
-              "inline-flex min-h-[38px] items-center gap-2 rounded-[var(--radius)] border px-3 text-[0.72rem] font-bold uppercase tracking-[0.05em]",
+              "inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 text-[0.68rem] font-bold uppercase tracking-[0.05em] backdrop-blur-sm transition-colors",
               filter === btn.id
                 ? "border-accent bg-accent text-accent-foreground"
-                : "border-foreground/15 bg-muted/30 text-muted-foreground hover:border-accent/50 hover:text-foreground",
+                : "border-foreground/12 bg-background/40 text-muted-foreground hover:border-accent/45 hover:text-foreground",
             )}
           >
             <span>{btn.label}</span>
-            <span className="font-sans text-[0.68rem] opacity-80 tabular-nums">{btn.count}</span>
+            <span className="font-sans text-[0.64rem] opacity-80 tabular-nums">{btn.count}</span>
           </button>
         ))}
       </div>
@@ -138,48 +138,48 @@ export function CmsMediaLibrary({
             <button
               type="button"
               onClick={() => setFilter("all")}
-              className="btn-secondary min-h-[40px] px-4 text-[0.75rem]"
+              className="btn-secondary min-h-[36px] px-3.5 text-[0.72rem]"
             >
               Show All Media
             </button>
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {visibleAssets.map((asset) => (
             <div
               key={asset.id}
-              className="flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-foreground/15 bg-muted/30"
+              className="cms-glass flex flex-col overflow-hidden rounded-[var(--radius-card)]"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-foreground/10 bg-background">
+              <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-foreground/10 bg-background/50">
                 {renderPreview(asset)}
-                <span className="absolute left-2 top-2 rounded bg-background/85 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.06em] text-foreground">
+                <span className="absolute left-2 top-2 rounded-full border border-foreground/15 bg-background/75 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.06em] text-foreground backdrop-blur-sm">
                   {asset.source}
                 </span>
                 {asset.estimatedBytes > 0 && (
-                  <span className="absolute right-2 top-2 rounded bg-background/85 px-2 py-0.5 text-[0.6rem] font-bold text-accent">
+                  <span className="absolute right-2 top-2 rounded-full border border-accent/35 bg-background/75 px-2 py-0.5 text-[0.58rem] font-bold text-accent backdrop-blur-sm">
                     {formatBytes(asset.estimatedBytes)}
                   </span>
                 )}
               </div>
 
-              <div className="flex flex-1 flex-col gap-2.5 p-4">
+              <div className="flex flex-1 flex-col gap-2 p-3">
                 <div className="min-w-0">
-                  <p className="text-[0.65rem] font-bold uppercase tracking-[0.07em] text-accent">
+                  <p className="text-[0.6rem] font-bold uppercase tracking-[0.08em] text-accent">
                     {asset.location}
                   </p>
-                  <h3 className="mt-0.5 truncate font-[family-name:var(--font-heading)] text-[1rem] uppercase leading-[1.15] text-foreground">
+                  <h3 className="mt-0.5 truncate font-[family-name:var(--font-heading)] text-[0.95rem] uppercase leading-[1.15] text-foreground">
                     {asset.label}
                   </h3>
                 </div>
 
                 {asset.kind === "image" && !asset.hasAlt ? (
-                  <p className="inline-flex items-center gap-1.5 text-[0.74rem] text-accent">
-                    <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
+                  <p className="inline-flex items-center gap-1.5 text-[0.7rem] text-accent">
+                    <AlertTriangle className="size-3 shrink-0" aria-hidden="true" />
                     <span>Missing alt text</span>
                   </p>
                 ) : (
-                  <p className="line-clamp-2 text-[0.74rem] leading-[1.45] text-muted-foreground">
+                  <p className="line-clamp-2 text-[0.72rem] leading-[1.4] text-muted-foreground">
                     {asset.alt || "No alt description set"}
                   </p>
                 )}
@@ -187,10 +187,10 @@ export function CmsMediaLibrary({
                 <button
                   type="button"
                   onClick={() => onNavigate(asset.tab)}
-                  className="mt-auto inline-flex min-h-[38px] items-center justify-between gap-2 rounded-[var(--radius)] border border-foreground/15 bg-background/60 px-3 text-[0.72rem] font-bold uppercase tracking-[0.05em] text-foreground transition-colors hover:border-accent hover:text-accent"
+                  className="cms-glass-subtle mt-auto inline-flex min-h-[32px] items-center justify-between gap-2 rounded-[var(--radius)] px-2.5 text-[0.68rem] font-bold uppercase tracking-[0.05em] text-foreground transition-colors hover:!border-accent/60 hover:text-accent"
                 >
                   <span>Edit in {asset.location}</span>
-                  <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
+                  <ArrowRight className="size-3 shrink-0" aria-hidden="true" />
                 </button>
               </div>
             </div>

@@ -33,11 +33,11 @@ export function CmsTestimonialsAlliancesStudio({
   );
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3.5">
       <div
         role="tablist"
         aria-label="Testimonials and Alliances editor tabs"
-        className="grid grid-cols-1 gap-2 rounded-[var(--radius-card)] border border-foreground/15 bg-muted/40 p-1.5 sm:grid-cols-2"
+        className="cms-glass grid grid-cols-1 gap-1.5 rounded-[var(--radius-card)] p-1 sm:grid-cols-2"
       >
         <button
           type="button"
@@ -45,19 +45,19 @@ export function CmsTestimonialsAlliancesStudio({
           aria-selected={activeTab === "alliances"}
           onClick={() => setActiveTab("alliances")}
           className={cn(
-            "flex min-h-[46px] items-center justify-between gap-3 rounded-[var(--radius)] px-4 text-left transition-colors",
+            "flex min-h-[38px] items-center justify-between gap-2.5 rounded-[var(--radius)] px-3 text-left transition-colors",
             activeTab === "alliances"
               ? "bg-accent font-bold text-accent-foreground"
-              : "text-foreground/80 hover:bg-muted/70 hover:text-foreground",
+              : "text-foreground/80 hover:bg-background/40 hover:text-foreground",
           )}
         >
-          <span className="flex items-center gap-2 text-[0.78rem] uppercase tracking-[0.05em]">
-            <Shield className="size-4 shrink-0" aria-hidden="true" />
+          <span className="flex items-center gap-2 text-[0.72rem] uppercase tracking-[0.06em]">
+            <Shield className="size-3.5 shrink-0" aria-hidden="true" />
             <span>Alliances &amp; Power</span>
           </span>
           <span
             className={cn(
-              "rounded-full px-2 py-0.5 text-[0.65rem] font-bold tabular-nums",
+              "rounded-full px-2 py-0.5 text-[0.62rem] font-bold tabular-nums",
               activeTab === "alliances"
                 ? "bg-accent-foreground/20 text-accent-foreground"
                 : "bg-foreground/10 text-muted-foreground",
@@ -74,19 +74,19 @@ export function CmsTestimonialsAlliancesStudio({
           aria-selected={activeTab === "testimonials"}
           onClick={() => setActiveTab("testimonials")}
           className={cn(
-            "flex min-h-[46px] items-center justify-between gap-3 rounded-[var(--radius)] px-4 text-left transition-colors",
+            "flex min-h-[38px] items-center justify-between gap-2.5 rounded-[var(--radius)] px-3 text-left transition-colors",
             activeTab === "testimonials"
               ? "bg-accent font-bold text-accent-foreground"
-              : "text-foreground/80 hover:bg-muted/70 hover:text-foreground",
+              : "text-foreground/80 hover:bg-background/40 hover:text-foreground",
           )}
         >
-          <span className="flex items-center gap-2 text-[0.78rem] uppercase tracking-[0.05em]">
-            <MessageSquareQuote className="size-4 shrink-0" aria-hidden="true" />
+          <span className="flex items-center gap-2 text-[0.72rem] uppercase tracking-[0.06em]">
+            <MessageSquareQuote className="size-3.5 shrink-0" aria-hidden="true" />
             <span>Testimonials</span>
           </span>
           <span
             className={cn(
-              "rounded-full px-2 py-0.5 text-[0.65rem] font-bold tabular-nums",
+              "rounded-full px-2 py-0.5 text-[0.62rem] font-bold tabular-nums",
               activeTab === "testimonials"
                 ? "bg-accent-foreground/20 text-accent-foreground"
                 : "bg-foreground/10 text-muted-foreground",

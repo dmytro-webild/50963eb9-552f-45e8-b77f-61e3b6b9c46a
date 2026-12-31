@@ -27,7 +27,6 @@ export type ImportInspection = {
     faqItems: number;
     faqCategories: number;
     allianceContacts: number;
-    galleryItems: number;
     tiers: number;
     pillars: number;
   };

@@ -7,6 +7,7 @@ import {
   BookOpen,
   Calculator,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   Compass,
   Download,
@@ -17,10 +18,10 @@ import {
   Image as ImageIcon,
   Layers,
   LayoutDashboard,
-  LayoutGrid,
   ListChecks,
   Mail,
   Map as MapIcon,
+  Menu,
   MessageSquareQuote,
   Quote,
   Radio,
@@ -30,10 +31,11 @@ import {
   Sparkles,
   Undo2,
   Users,
+  X,
 } from "lucide-react";
 import { useProtocolContent } from "@/context/useProtocolContent";
-import { runContentAudit, type CmsTabId } from "@/utils/cmsAudit";
-import { CmsOverview } from "@/components/cms/CmsOverview";
+import { formatBytes, runContentAudit, type CmsTabId } from "@/utils/cmsAudit";
+import { CmsOverview, type OverviewSectionGroup } from "@/components/cms/CmsOverview";
 import { CmsMigrationVerificationLog } from "@/components/cms/CmsMigrationVerificationLog";
 import { CmsMediaLibrary } from "@/components/cms/CmsMediaLibrary";
 import {
@@ -45,7 +47,6 @@ import { CmsHistoryAndTransfer } from "@/components/cms/CmsHistoryAndTransfer";
 import { CmsCommandPalette, type CommandItem } from "@/components/cms/CmsCommandPalette";
 import {
   ContactCardEditor,
-  GalleryEditor,
   HeroEditor,
   JourneyStepsEditor,
   MetricsEditor,
@@ -67,39 +68,61 @@ import { CmsStateMigrationGuideEditor } from "@/components/cms/CmsStateMigration
 import { cn, formatRelativeTime } from "@/components/cms/cmsStyles";
 import type { SectionVisibility } from "@/data/protocolContent";
 
+type NavGroupId =
+  | "workspace"
+  | "brand"
+  | "opening"
+  | "community"
+  | "guides"
+  | "contact";
+
 type NavEntry = {
   id: CmsTabId;
   label: string;
-  group: "Studio" | "Site & Sections";
+  group: NavGroupId;
   icon: ComponentType<{ className?: string }>;
   visibilityKey?: keyof SectionVisibility;
 };
 
+const NAV_GROUPS: { id: NavGroupId; label: string }[] = [
+  { id: "workspace", label: "Workspace" },
+  { id: "brand", label: "Layout & Brand" },
+  { id: "opening", label: "Opening & Story" },
+  { id: "community", label: "Community & Alliances" },
+  { id: "guides", label: "Guides & Stats" },
+  { id: "contact", label: "Contact" },
+];
+
 const NAV_ENTRIES: NavEntry[] = [
-  { id: "overview", label: "Overview", group: "Studio", icon: LayoutDashboard },
-  { id: "verification", label: "Verification Log", group: "Studio", icon: ClipboardCheck },
-  { id: "media", label: "Media Library", group: "Studio", icon: ImageIcon },
-  { id: "history", label: "History & Backups", group: "Studio", icon: History },
-  { id: "visibility", label: "Visibility", group: "Site & Sections", icon: Layers },
-  { id: "site", label: "Site & Nav", group: "Site & Sections", icon: Globe },
-  { id: "hero", label: "Hero", group: "Site & Sections", icon: Sparkles, visibilityKey: "hero" },
-  { id: "statement", label: "Statement Quote", group: "Site & Sections", icon: Quote, visibilityKey: "statement" },
-  { id: "plan", label: "Plan Steps", group: "Site & Sections", icon: ListChecks, visibilityKey: "planSteps" },
-  { id: "journey", label: "Journey Strip", group: "Site & Sections", icon: Compass, visibilityKey: "conversionJourney" },
-  { id: "community", label: "Community", group: "Site & Sections", icon: Users, visibilityKey: "communityShowcase" },
-  { id: "gallery", label: "Alliances Gallery", group: "Site & Sections", icon: LayoutGrid, visibilityKey: "alliancesGallery" },
-  { id: "tiers", label: "Tier Reference", group: "Site & Sections", icon: Layers, visibilityKey: "tierReference" },
-  { id: "migration", label: "Migration Center", group: "Site & Sections", icon: Calculator, visibilityKey: "migrationCenter" },
-  { id: "testimonials-alliances", label: "Testimonials & Alliances", group: "Site & Sections", icon: MessageSquareQuote },
-  { id: "stories", label: "Testimonials", group: "Site & Sections", icon: MessageSquareQuote, visibilityKey: "playerStories" },
-  { id: "metrics", label: "Metrics", group: "Site & Sections", icon: BarChart3, visibilityKey: "metricsOverview" },
-  { id: "migration-guide", label: "Migration Guide", group: "Site & Sections", icon: MapIcon, visibilityKey: "stateMigrationGuide" },
-  { id: "faq", label: "FAQ Guide", group: "Site & Sections", icon: BookOpen, visibilityKey: "faqGuide" },
-  { id: "recruitment", label: "Alliances & Power", group: "Site & Sections", icon: Radio, visibilityKey: "recruitmentDirectory" },
-  { id: "contact", label: "Contact Form", group: "Site & Sections", icon: Mail, visibilityKey: "contactCard" },
+  { id: "overview", label: "Overview", group: "workspace", icon: LayoutDashboard },
+  { id: "verification", label: "Verification Log", group: "workspace", icon: ClipboardCheck },
+  { id: "media", label: "Media Library", group: "workspace", icon: ImageIcon },
+  { id: "history", label: "History & Backups", group: "workspace", icon: History },
+
+  { id: "visibility", label: "Visibility", group: "brand", icon: Layers },
+  { id: "site", label: "Site & Nav", group: "brand", icon: Globe },
+
+  { id: "hero", label: "Hero", group: "opening", icon: Sparkles, visibilityKey: "hero" },
+  { id: "statement", label: "Statement Quote", group: "opening", icon: Quote, visibilityKey: "statement" },
+  { id: "plan", label: "Plan Steps", group: "opening", icon: ListChecks, visibilityKey: "planSteps" },
+  { id: "journey", label: "Journey Strip", group: "opening", icon: Compass, visibilityKey: "conversionJourney" },
+  { id: "migration", label: "Migration Center", group: "opening", icon: Calculator, visibilityKey: "migrationCenter" },
+
+  { id: "community", label: "Community", group: "community", icon: Users, visibilityKey: "communityShowcase" },
+  { id: "testimonials-alliances", label: "Voices & Alliances", group: "community", icon: MessageSquareQuote },
+  { id: "stories", label: "Testimonials", group: "community", icon: MessageSquareQuote, visibilityKey: "playerStories" },
+  { id: "recruitment", label: "Alliances & Power", group: "community", icon: Radio, visibilityKey: "recruitmentDirectory" },
+
+  { id: "tiers", label: "Tier Reference", group: "guides", icon: Layers, visibilityKey: "tierReference" },
+  { id: "metrics", label: "Metrics", group: "guides", icon: BarChart3, visibilityKey: "metricsOverview" },
+  { id: "migration-guide", label: "Migration Guide", group: "guides", icon: MapIcon, visibilityKey: "stateMigrationGuide" },
+  { id: "faq", label: "FAQ Guide", group: "guides", icon: BookOpen, visibilityKey: "faqGuide" },
+
+  { id: "contact", label: "Contact Form", group: "contact", icon: Mail, visibilityKey: "contactCard" },
 ];
 
 const VALID_TABS = new Set<CmsTabId>(NAV_ENTRIES.map((e) => e.id));
+const APPROX_STORAGE_LIMIT = 4.5 * 1024 * 1024;
 
 function normalizeTab(value: string | null): CmsTabId {
   if (value && VALID_TABS.has(value as CmsTabId)) {
@@ -108,11 +131,16 @@ function normalizeTab(value: string | null): CmsTabId {
   return "overview";
 }
 
+function groupLabelOf(groupId: NavGroupId): string {
+  return NAV_GROUPS.find((g) => g.id === groupId)?.label ?? "Sections";
+}
+
 export default function AdminPage() {
   const {
     content,
     hasLocalOverrides,
     lastSavedAt,
+    storageBytes,
     storageError,
     canUndo,
     canRedo,
@@ -125,12 +153,35 @@ export default function AdminPage() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = normalizeTab(searchParams.get("tab"));
+  const activeEntry = useMemo(
+    () => NAV_ENTRIES.find((entry) => entry.id === activeTab) ?? NAV_ENTRIES[0],
+    [activeTab],
+  );
+
   const [focusItemId, setFocusItemId] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [navFilter, setNavFilter] = useState("");
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<NavGroupId, boolean>>({
+    workspace: false,
+    brand: false,
+    opening: false,
+    community: false,
+    guides: false,
+    contact: false,
+  });
   const [statusMessage, setStatusMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [pendingVerifications, setPendingVerifications] = useState<number>(() =>
     loadMigrationLog().filter((r) => r.verificationStatus === "pending_review").length,
   );
+
+  // Ensure the group containing the active tab is expanded
+  useEffect(() => {
+    setCollapsedGroups((prev) =>
+      prev[activeEntry.group] ? { ...prev, [activeEntry.group]: false } : prev,
+    );
+  }, [activeEntry.group]);
 
   useEffect(() => {
     const syncPending = () => {
@@ -149,6 +200,16 @@ export default function AdminPage() {
     };
   }, []);
 
+  // Lock body scroll briefly when mobile glass drawer is open
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileNavOpen]);
+
   const notify = useCallback((kind: "ok" | "err", text: string) => {
     setStatusMessage({ kind, text });
   }, []);
@@ -163,6 +224,7 @@ export default function AdminPage() {
     (tab: CmsTabId, itemId?: string) => {
       setFocusItemId(itemId ?? null);
       setSearchParams({ tab }, { replace: false });
+      setMobileNavOpen(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
     [setSearchParams],
@@ -180,7 +242,9 @@ export default function AdminPage() {
   }, [content, notify]);
 
   const handleQuickSnapshot = useCallback(() => {
-    const res = saveSnapshot(`Checkpoint ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
+    const res = saveSnapshot(
+      `Checkpoint ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+    );
     if (res.ok) {
       notify("ok", "Saved quick restore snapshot.");
     } else {
@@ -225,13 +289,42 @@ export default function AdminPage() {
   }, [canUndo, canRedo, undo, redo, notify]);
 
   const audit = useMemo(() => runContentAudit(content), [content]);
+  const storagePct = Math.min(100, Math.round((storageBytes / APPROX_STORAGE_LIMIT) * 100));
+
+  const getBadgeCount = useCallback(
+    (id: CmsTabId): number | null => {
+      if (id === "overview") return audit.issues.filter((i) => i.severity === "blocker").length || null;
+      if (id === "verification") return pendingVerifications || null;
+      if (id === "stories") return audit.pendingStories || null;
+      if (id === "recruitment") return audit.placeholderContacts || null;
+      if (id === "faq") return audit.placeholderFaqs || null;
+      if (id === "media") return audit.missingAltCount || null;
+      return null;
+    },
+    [audit, pendingVerifications],
+  );
+
+  const overviewGroups = useMemo<OverviewSectionGroup[]>(
+    () =>
+      NAV_GROUPS.filter((g) => g.id !== "workspace").map((group) => ({
+        id: group.id,
+        label: group.label,
+        items: NAV_ENTRIES.filter((entry) => entry.group === group.id).map((entry) => ({
+          id: entry.id,
+          label: entry.label,
+          visibilityKey: entry.visibilityKey,
+          badge: getBadgeCount(entry.id) ?? undefined,
+        })),
+      })),
+    [getBadgeCount],
+  );
 
   const commands = useMemo<CommandItem[]>(() => {
     const sectionCommands: CommandItem[] = NAV_ENTRIES.map((entry) => ({
       id: `nav-${entry.id}`,
       label: entry.label,
       group: "Sections",
-      hint: entry.group,
+      hint: groupLabelOf(entry.group),
       onSelect: () => navigateTab(entry.id),
     }));
     const actionCommands: CommandItem[] = [
@@ -247,18 +340,168 @@ export default function AdminPage() {
     return [...actionCommands, ...sectionCommands];
   }, [navigateTab, handleQuickSnapshot, handleExport, canUndo, canRedo, undo, redo]);
 
-  const getBadgeCount = (id: CmsTabId): number | null => {
-    if (id === "overview") return audit.issues.filter((i) => i.severity === "blocker").length || null;
-    if (id === "verification") return pendingVerifications || null;
-    if (id === "stories") return audit.pendingStories || null;
-    if (id === "recruitment") return audit.placeholderContacts || null;
-    if (id === "faq") return audit.placeholderFaqs || null;
-    if (id === "media") return audit.missingAltCount || null;
-    return null;
-  };
+  const filteredGroups = useMemo(() => {
+    const q = navFilter.trim().toLowerCase();
+    return NAV_GROUPS.map((group) => ({
+      ...group,
+      items: NAV_ENTRIES.filter((entry) => {
+        if (entry.group !== group.id) return false;
+        if (!q) return true;
+        return entry.label.toLowerCase().includes(q) || group.label.toLowerCase().includes(q);
+      }),
+    })).filter((g) => g.items.length > 0);
+  }, [navFilter]);
 
-  const studioEntries = NAV_ENTRIES.filter((e) => e.group === "Studio");
-  const sectionEntries = NAV_ENTRIES.filter((e) => e.group === "Site & Sections");
+  // Sibling pills shown in the compact mobile horizontal strip
+  const mobileQuickEntries = useMemo(() => {
+    const currentSiblings = NAV_ENTRIES.filter((e) => e.group === activeEntry.group);
+    const workspaceCore = NAV_ENTRIES.filter((e) => e.id === "overview" || e.id === "verification");
+    const seen = new Set<CmsTabId>();
+    const list: NavEntry[] = [];
+    for (const item of [...workspaceCore, ...currentSiblings]) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        list.push(item);
+      }
+    }
+    return list;
+  }, [activeEntry.group]);
+
+  const renderNavGroups = (isMobileDrawer = false) => (
+    <div className="flex flex-col gap-2">
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={navFilter}
+          onChange={(e) => setNavFilter(e.target.value)}
+          placeholder="Filter sections..."
+          aria-label="Filter CMS sections"
+          className="w-full min-h-[32px] rounded-[var(--radius)] border border-foreground/12 bg-background/45 pl-8 pr-2.5 text-[0.74rem] text-foreground placeholder:text-muted-foreground/70 outline-none focus:border-accent/70"
+        />
+      </div>
+
+      {filteredGroups.length === 0 ? (
+        <p className="px-2 py-4 text-center text-[0.72rem] text-muted-foreground">
+          No sections match &ldquo;{navFilter}&rdquo;.
+        </p>
+      ) : (
+        filteredGroups.map((group) => {
+          const isFiltering = navFilter.trim().length > 0;
+          const isCollapsed = isFiltering ? false : collapsedGroups[group.id];
+          const groupBadgeTotal = group.items.reduce((sum, item) => sum + (getBadgeCount(item.id) ?? 0), 0);
+          return (
+            <div
+              key={group.id}
+              className="cms-glass-subtle overflow-hidden rounded-[var(--radius)]"
+            >
+              <button
+                type="button"
+                aria-expanded={!isCollapsed}
+                onClick={() =>
+                  setCollapsedGroups((prev) => ({ ...prev, [group.id]: !prev[group.id] }))
+                }
+                className="flex min-h-[32px] w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left transition-colors hover:bg-background/35"
+              >
+                <span className="text-[0.6rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  {group.label}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  {isCollapsed && groupBadgeTotal > 0 && (
+                    <span className="rounded-full bg-accent/20 px-1.5 py-0.5 text-[0.58rem] font-bold text-accent tabular-nums">
+                      {groupBadgeTotal}
+                    </span>
+                  )}
+                  <ChevronDown
+                    className={cn(
+                      "size-3 text-muted-foreground transition-transform duration-150",
+                      !isCollapsed && "rotate-180",
+                    )}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+
+              {!isCollapsed && (
+                <nav aria-label={group.label} className="flex flex-col gap-0.5 border-t border-foreground/8 p-1">
+                  {group.items.map((entry) => {
+                    const Icon = entry.icon;
+                    const active = activeTab === entry.id;
+                    const hidden = entry.visibilityKey
+                      ? !content.sectionVisibility[entry.visibilityKey]
+                      : false;
+                    const badge = getBadgeCount(entry.id);
+                    return (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => navigateTab(entry.id)}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-2 rounded-[var(--radius)] px-2 text-left transition-colors",
+                          isMobileDrawer ? "min-h-[38px] text-[0.8rem]" : "min-h-[32px] text-[0.76rem]",
+                          active
+                            ? "bg-accent font-bold text-accent-foreground shadow-sm"
+                            : "text-foreground/85 hover:bg-background/45 hover:text-foreground",
+                          hidden && !active && "opacity-55",
+                        )}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{entry.label}</span>
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1">
+                          {hidden && <EyeOff className="size-3 opacity-75" aria-label="Hidden section" />}
+                          {badge !== null && (
+                            <span
+                              className={cn(
+                                "rounded-full px-1.5 py-0.5 text-[0.58rem] font-bold leading-none tabular-nums",
+                                active
+                                  ? "bg-accent-foreground/22 text-accent-foreground"
+                                  : "bg-foreground/12 text-muted-foreground",
+                              )}
+                            >
+                              {badge}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              )}
+            </div>
+          );
+        })
+      )}
+
+      {/* Compact storage meter */}
+      <button
+        type="button"
+        onClick={() => navigateTab("history")}
+        className="cms-glass-subtle flex flex-col gap-1.5 rounded-[var(--radius)] px-2.5 py-2 text-left transition-colors hover:!border-accent/50"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+            <HardDrive className="size-3 text-accent" aria-hidden="true" />
+            <span>Storage</span>
+          </span>
+          <span className="text-[0.66rem] font-bold text-foreground tabular-nums">
+            {formatBytes(storageBytes)}
+          </span>
+        </div>
+        <div className="h-1 w-full overflow-hidden rounded-full bg-foreground/10">
+          <div
+            className={cn("h-full rounded-full transition-all", storagePct > 75 ? "bg-destructive" : "bg-accent")}
+            style={{ width: `${Math.max(2, storagePct)}%` }}
+          />
+        </div>
+      </button>
+    </div>
+  );
 
   const renderActiveEditor = () => {
     switch (activeTab) {
@@ -266,6 +509,7 @@ export default function AdminPage() {
         return (
           <CmsOverview
             audit={audit}
+            sectionGroups={overviewGroups}
             onNavigate={navigateTab}
             onQuickExport={handleExport}
             onQuickSnapshot={handleQuickSnapshot}
@@ -292,8 +536,6 @@ export default function AdminPage() {
         return <JourneyStepsEditor onNotify={notify} />;
       case "community":
         return <CommunityEditor onNotify={notify} />;
-      case "gallery":
-        return <GalleryEditor onNotify={notify} />;
       case "tiers":
         return <TierReferenceEditor onNotify={notify} />;
       case "migration":
@@ -324,44 +566,63 @@ export default function AdminPage() {
   return (
     <section
       aria-label="PROTOCOL 778 Content Management Studio"
-      className="relative min-h-[100svh] overflow-x-clip bg-background pb-20 pt-[calc(clamp(1.25rem,2.1vw,1.875rem)+3.25rem)] text-foreground"
+      className="cms-shell relative min-h-[100svh] overflow-x-clip pb-16 pt-[calc(clamp(1.25rem,2.1vw,1.875rem)+3.5rem)] text-foreground"
     >
-      {/* Top Studio Bar */}
-      <div className="sticky top-[calc(clamp(1.25rem,2.1vw,1.875rem)+3.25rem)] z-30 border-b border-foreground/12 bg-background/92 backdrop-blur-md">
-        <div className="mx-auto flex w-[var(--container)] flex-wrap items-center justify-between gap-2.5 py-2.5">
-          <div className="flex min-w-0 items-center gap-3">
+      {/* Compact Sticky Glass Header */}
+      <div className="sticky top-[calc(clamp(1.25rem,2.1vw,1.875rem)+3rem)] z-30 mx-auto w-[var(--container)] pt-2">
+        <div className="cms-glass-strong flex items-center justify-between gap-2 rounded-[var(--radius-card)] px-2.5 py-2 sm:px-3.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open sections menu"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--radius)] border border-foreground/14 bg-background/45 text-foreground transition-colors hover:border-accent hover:text-accent lg:hidden"
+            >
+              <Menu className="size-4" aria-hidden="true" />
+            </button>
+
             <Link
               to="/"
-              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[var(--radius)] border border-foreground/15 bg-muted/40 px-3 text-[0.72rem] font-bold uppercase tracking-[0.06em] text-foreground transition-colors hover:border-accent hover:text-accent"
+              title="Back to live site"
+              className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-[var(--radius)] border border-foreground/14 bg-background/45 px-2.5 text-[0.68rem] font-bold uppercase tracking-[0.06em] text-foreground transition-colors hover:border-accent hover:text-accent"
             >
               <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">Live Site</span>
+              <span className="hidden sm:inline">Site</span>
             </Link>
-            <div className="min-w-0">
-              <p className="truncate font-[family-name:var(--font-heading)] text-[1rem] uppercase leading-none tracking-[0.04em] text-foreground sm:text-[1.1rem]">
-                Content Studio
-              </p>
-              <p className="mt-0.5 truncate text-[0.68rem] text-muted-foreground">
-                {hasLocalOverrides ? formatRelativeTime(lastSavedAt) : "Default content · local browser save"}
+
+            <div className="min-w-0 pl-0.5">
+              <div className="flex items-center gap-1.5">
+                <p className="truncate font-[family-name:var(--font-heading)] text-[0.95rem] uppercase leading-none tracking-[0.04em] text-foreground sm:text-[1.05rem]">
+                  {activeEntry.label}
+                </p>
+                <span className="hidden rounded-full border border-accent/30 bg-accent/12 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.07em] text-accent sm:inline-flex">
+                  {groupLabelOf(activeEntry.group)}
+                </span>
+              </div>
+              <p className="mt-0.5 flex items-center gap-1.5 truncate text-[0.64rem] text-muted-foreground">
+                <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span className="truncate">
+                  {hasLocalOverrides ? formatRelativeTime(lastSavedAt) : "Auto-saved locally"}
+                </span>
               </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Open quick search and commands"
-              className="inline-flex min-h-[38px] items-center gap-2 rounded-[var(--radius)] border border-foreground/15 bg-muted/40 px-3 text-[0.72rem] text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
+              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-[var(--radius)] border border-foreground/14 bg-background/45 px-2.5 text-[0.7rem] text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
             >
               <Search className="size-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden md:inline">Search</span>
-              <kbd className="hidden rounded border border-foreground/15 bg-background/70 px-1.5 py-0.5 font-sans text-[0.62rem] lg:inline">
+              <kbd className="hidden rounded border border-foreground/15 bg-background/60 px-1 py-0.5 font-sans text-[0.58rem] lg:inline">
                 ⌘K
               </kbd>
             </button>
 
-            <div className="inline-flex items-center rounded-[var(--radius)] border border-foreground/15 bg-muted/40 p-0.5">
+            <div className="inline-flex items-center rounded-[var(--radius)] border border-foreground/14 bg-background/45 p-0.5">
               <button
                 type="button"
                 disabled={!canUndo}
@@ -371,7 +632,7 @@ export default function AdminPage() {
                 }}
                 title={canUndo ? `Undo (${undoCount})` : "Nothing to undo"}
                 aria-label="Undo"
-                className="flex size-8 items-center justify-center rounded-[var(--radius)] text-foreground transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-30"
+                className="flex size-7 items-center justify-center rounded-[var(--radius)] text-foreground transition-colors hover:bg-background/70 disabled:cursor-not-allowed disabled:opacity-30"
               >
                 <Undo2 className="size-3.5" aria-hidden="true" />
               </button>
@@ -384,7 +645,7 @@ export default function AdminPage() {
                 }}
                 title={canRedo ? `Redo (${redoCount})` : "Nothing to redo"}
                 aria-label="Redo"
-                className="flex size-8 items-center justify-center rounded-[var(--radius)] text-foreground transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-30"
+                className="flex size-7 items-center justify-center rounded-[var(--radius)] text-foreground transition-colors hover:bg-background/70 disabled:cursor-not-allowed disabled:opacity-30"
               >
                 <Redo2 className="size-3.5" aria-hidden="true" />
               </button>
@@ -395,16 +656,16 @@ export default function AdminPage() {
               onClick={handleQuickSnapshot}
               title="Save local snapshot"
               aria-label="Save snapshot"
-              className="hidden min-h-[38px] items-center gap-1.5 rounded-[var(--radius)] border border-foreground/15 bg-muted/40 px-3 text-[0.72rem] font-bold uppercase tracking-[0.05em] text-foreground transition-colors hover:border-accent hover:text-accent sm:inline-flex"
+              className="hidden min-h-[32px] items-center gap-1.5 rounded-[var(--radius)] border border-foreground/14 bg-background/45 px-2.5 text-[0.68rem] font-bold uppercase tracking-[0.05em] text-foreground transition-colors hover:border-accent hover:text-accent sm:inline-flex"
             >
               <Save className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden lg:inline">Snapshot</span>
+              <span className="hidden xl:inline">Snapshot</span>
             </button>
 
             <button
               type="button"
               onClick={handleExport}
-              className="btn-primary min-h-[38px] px-3 text-[0.72rem]"
+              className="btn-primary min-h-[32px] px-2.5 text-[0.68rem]"
             >
               <Download className="size-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Export</span>
@@ -413,128 +674,43 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Main Studio Shell */}
-      <div className="mx-auto flex w-[var(--container)] flex-col gap-5 pt-5 lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start lg:gap-7">
-        {/* Desktop Sidebar */}
+      {/* Main Responsive Glass Layout */}
+      <div className="mx-auto flex w-[var(--container)] flex-col gap-3 pt-3 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:items-start lg:gap-4">
+        {/* Desktop Grouped Glass Sidebar */}
         <aside
           aria-label="CMS section navigation"
-          className="hidden flex-col gap-5 lg:sticky lg:top-[calc(clamp(1.25rem,2.1vw,1.875rem)+8rem)] lg:flex lg:max-h-[calc(100svh-clamp(1.25rem,2.1vw,1.875rem)-9rem)] lg:overflow-y-auto lg:pr-1"
+          className="cms-glass hidden rounded-[var(--radius-card)] p-2.5 lg:sticky lg:top-[calc(clamp(1.25rem,2.1vw,1.875rem)+7.4rem)] lg:block lg:max-h-[calc(100svh-clamp(1.25rem,2.1vw,1.875rem)-8.6rem)] lg:overflow-y-auto"
         >
-          <div>
-            <p className="mb-2 px-2.5 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-              Studio
-            </p>
-            <nav className="flex flex-col gap-0.5">
-              {studioEntries.map((entry) => {
-                const Icon = entry.icon;
-                const active = activeTab === entry.id;
-                const badge = getBadgeCount(entry.id);
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => navigateTab(entry.id)}
-                    className={cn(
-                      "flex min-h-[40px] w-full items-center justify-between gap-2 rounded-[var(--radius)] px-2.5 text-left text-[0.82rem] transition-colors",
-                      active
-                        ? "bg-accent text-accent-foreground font-bold"
-                        : "text-foreground/80 hover:bg-muted/60 hover:text-foreground",
-                    )}
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{entry.label}</span>
-                    </span>
-                    {badge !== null && (
-                      <span
-                        className={cn(
-                          "rounded-full px-1.5 py-0.5 text-[0.62rem] font-bold tabular-nums",
-                          active
-                            ? "bg-accent-foreground/20 text-accent-foreground"
-                            : "bg-foreground/10 text-muted-foreground",
-                        )}
-                      >
-                        {badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div>
-            <p className="mb-2 px-2.5 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-              Site &amp; Sections
-            </p>
-            <nav className="flex flex-col gap-0.5">
-              {sectionEntries.map((entry) => {
-                const Icon = entry.icon;
-                const active = activeTab === entry.id;
-                const hidden = entry.visibilityKey ? !content.sectionVisibility[entry.visibilityKey] : false;
-                const badge = getBadgeCount(entry.id);
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => navigateTab(entry.id)}
-                    className={cn(
-                      "flex min-h-[38px] w-full items-center justify-between gap-2 rounded-[var(--radius)] px-2.5 text-left text-[0.8rem] transition-colors",
-                      active
-                        ? "bg-accent text-accent-foreground font-bold"
-                        : "text-foreground/80 hover:bg-muted/60 hover:text-foreground",
-                      hidden && !active && "opacity-55",
-                    )}
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{entry.label}</span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1">
-                      {hidden && <EyeOff className="size-3 opacity-75" aria-label="Hidden section" />}
-                      {badge !== null && (
-                        <span
-                          className={cn(
-                            "rounded-full px-1.5 py-0.5 text-[0.6rem] font-bold tabular-nums",
-                            active
-                              ? "bg-accent-foreground/20 text-accent-foreground"
-                              : "bg-foreground/10 text-muted-foreground",
-                          )}
-                        >
-                          {badge}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
+          {renderNavGroups(false)}
         </aside>
 
-        {/* Mobile / Tablet Horizontal Navigation Strip */}
-        <div className="-mx-4 overflow-x-auto px-4 pb-1 lg:hidden">
-          <div role="tablist" aria-label="CMS sections" className="flex w-max gap-1.5">
-            {NAV_ENTRIES.map((entry) => {
+        {/* Mobile / Tablet Compact Quick-Switch Pill Bar */}
+        <div className="-mx-4 overflow-x-auto px-4 lg:hidden">
+          <div className="flex w-max items-center gap-1.5 pb-0.5">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="cms-glass inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.68rem] font-bold uppercase tracking-[0.05em] text-accent"
+            >
+              <Layers className="size-3 shrink-0" aria-hidden="true" />
+              <span>All Sections</span>
+            </button>
+            {mobileQuickEntries.map((entry) => {
               const Icon = entry.icon;
               const active = activeTab === entry.id;
               return (
                 <button
                   key={entry.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
                   onClick={() => navigateTab(entry.id)}
                   className={cn(
-                    "inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[0.72rem] font-bold uppercase tracking-[0.04em]",
+                    "inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[0.68rem] font-bold uppercase tracking-[0.04em] backdrop-blur-md transition-colors",
                     active
                       ? "border-accent bg-accent text-accent-foreground"
-                      : "border-foreground/15 bg-muted/35 text-foreground/80",
+                      : "border-foreground/12 bg-background/45 text-foreground/80",
                   )}
                 >
-                  <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                  <Icon className="size-3 shrink-0" aria-hidden="true" />
                   <span>{entry.label}</span>
                 </button>
               );
@@ -542,28 +718,39 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Workspace Column */}
-        <div className="flex min-w-0 flex-col gap-4">
-          {/* Honest Storage & Persistence Notice */}
-          <div className="flex items-start gap-2.5 rounded-[var(--radius)] border border-foreground/12 bg-muted/25 px-3.5 py-2.5 text-[0.74rem] leading-[1.45] text-muted-foreground">
-            <HardDrive className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />
-            <p>
-              Edits auto-save in this browser and update the site immediately. For cross-device sync or permanent publishing, export a JSON backup (or TypeScript seed) from{" "}
+        {/* Active Glass Workspace */}
+        <div className="cms-workspace flex min-w-0 flex-col gap-3">
+          {!noticeDismissed && (
+            <div className="cms-glass-subtle flex items-start justify-between gap-2.5 rounded-[var(--radius)] px-3 py-2 text-[0.7rem] leading-[1.4] text-muted-foreground sm:items-center">
+              <div className="flex min-w-0 items-start gap-2 sm:items-center">
+                <HardDrive className="mt-0.5 size-3.5 shrink-0 text-accent sm:mt-0" aria-hidden="true" />
+                <p className="min-w-0 break-words">
+                  Changes auto-save in this browser. Export backups from{" "}
+                  <button
+                    type="button"
+                    onClick={() => navigateTab("history")}
+                    className="font-bold text-accent hover:underline"
+                  >
+                    History &amp; Backups
+                  </button>
+                  .
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => navigateTab("history")}
-                className="font-bold text-accent hover:underline"
+                onClick={() => setNoticeDismissed(true)}
+                aria-label="Dismiss storage notice"
+                className="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground"
               >
-                History &amp; Backups
+                <X className="size-3" aria-hidden="true" />
               </button>
-              .
-            </p>
-          </div>
+            </div>
+          )}
 
           {storageError && (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-[var(--radius)] border border-destructive/50 bg-destructive/15 px-4 py-3 text-[0.8rem] text-foreground"
+              className="cms-glass flex items-center gap-2 rounded-[var(--radius)] !border-destructive/50 !bg-destructive/15 !bg-none px-3.5 py-2.5 text-[0.78rem] text-foreground"
             >
               <AlertCircle className="size-4 shrink-0 text-destructive" aria-hidden="true" />
               <span>{storageError}</span>
@@ -574,16 +761,16 @@ export default function AdminPage() {
             <div
               role="status"
               className={cn(
-                "flex items-center gap-2 rounded-[var(--radius)] border px-4 py-2.5 text-[0.8rem]",
+                "cms-glass flex items-center gap-2 rounded-[var(--radius)] px-3.5 py-2 text-[0.76rem]",
                 statusMessage.kind === "ok"
-                  ? "border-accent/45 bg-accent/10 text-accent"
-                  : "border-destructive/50 bg-destructive/15 text-foreground",
+                  ? "!border-accent/45 text-accent"
+                  : "!border-destructive/50 text-foreground",
               )}
             >
               {statusMessage.kind === "ok" ? (
-                <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
               ) : (
-                <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+                <AlertCircle className="size-3.5 shrink-0 text-destructive" aria-hidden="true" />
               )}
               <span>{statusMessage.text}</span>
             </div>
@@ -592,6 +779,41 @@ export default function AdminPage() {
           {renderActiveEditor()}
         </div>
       </div>
+
+      {/* Mobile Glass Sections Drawer */}
+      {mobileNavOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="CMS sections navigation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMobileNavOpen(false);
+          }}
+          className="fixed inset-0 z-[80] flex bg-background/55 backdrop-blur-md lg:hidden"
+        >
+          <div className="cms-glass-strong flex h-full w-[min(86vw,300px)] flex-col gap-3 overflow-y-auto p-3.5">
+            <div className="flex items-center justify-between gap-2 border-b border-foreground/12 pb-2.5">
+              <div>
+                <p className="font-[family-name:var(--font-heading)] text-[1.05rem] uppercase leading-none text-foreground">
+                  CMS Sections
+                </p>
+                <p className="mt-0.5 text-[0.65rem] text-muted-foreground">
+                  Organized by page group
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(false)}
+                aria-label="Close sections menu"
+                className="flex size-8 items-center justify-center rounded-[var(--radius)] border border-foreground/14 bg-background/45 text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+            {renderNavGroups(true)}
+          </div>
+        </div>
+      )}
 
       <CmsCommandPalette
         open={paletteOpen}

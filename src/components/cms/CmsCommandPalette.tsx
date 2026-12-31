@@ -67,30 +67,30 @@ export function CmsCommandPalette({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[90] flex items-start justify-center bg-background/80 px-4 pt-[10vh] backdrop-blur-sm"
+      className="fixed inset-0 z-[90] flex items-start justify-center bg-background/60 px-3 pt-[8vh] backdrop-blur-md sm:px-4 sm:pt-[10vh]"
     >
-      <div className="flex max-h-[75svh] w-full max-w-[38rem] flex-col overflow-hidden rounded-[var(--radius-card)] border border-foreground/20 bg-muted shadow-2xl">
-        <div className="flex items-center gap-3 border-b border-foreground/15 px-4 py-3">
+      <div className="cms-glass-strong flex max-h-[78svh] w-full max-w-[36rem] flex-col overflow-hidden rounded-[var(--radius-card)]">
+        <div className="flex items-center gap-2.5 border-b border-foreground/12 px-3.5 py-2.5">
           <Search className="size-4 shrink-0 text-accent" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to a section, run an action, or search site content..."
-            className="min-w-0 flex-1 bg-transparent text-[length:var(--text-small)] text-foreground placeholder:text-muted-foreground outline-none"
+            placeholder="Jump to a section, run an action, or search content..."
+            className="min-w-0 flex-1 bg-transparent text-[0.82rem] text-foreground placeholder:text-muted-foreground outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="flex size-8 items-center justify-center rounded-[var(--radius)] border border-foreground/15 text-muted-foreground hover:text-foreground"
+            className="flex size-7 items-center justify-center rounded-[var(--radius)] border border-foreground/14 bg-background/40 text-muted-foreground hover:text-foreground"
           >
-            <X className="size-4" aria-hidden="true" />
+            <X className="size-3.5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex flex-col gap-4 overflow-y-auto p-3">
+        <div className="flex flex-col gap-3 overflow-y-auto p-2.5">
           {filteredCommands.length > 0 && (
             <div className="flex flex-col gap-1">
               <p className="px-2 pb-1 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-muted-foreground">

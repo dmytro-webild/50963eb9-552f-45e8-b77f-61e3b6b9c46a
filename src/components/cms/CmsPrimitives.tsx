@@ -31,28 +31,28 @@ export function CmsSectionHeader({
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
-    <div className="flex flex-col gap-4 border-b border-foreground/12 pb-5 lg:flex-row lg:items-end lg:justify-between">
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <p className="text-[0.68rem] font-bold uppercase tracking-[0.1em] text-accent">{eyebrow}</p>
-        <h2 className="text-[length:var(--text-h2)] leading-[1.08] text-foreground [overflow-wrap:anywhere]">
+    <div className="cms-glass flex flex-col gap-3 rounded-[var(--radius-card)] px-4 py-3.5 sm:px-5 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-accent">{eyebrow}</p>
+        <h2 className="text-[clamp(1.35rem,2.4vw,1.85rem)] leading-[1.06] text-foreground [overflow-wrap:anywhere]">
           {title}
         </h2>
-        <p className="max-w-[58ch] text-pretty text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
+        <p className="max-w-[62ch] text-pretty text-[0.78rem] leading-[1.45] text-muted-foreground">
           {description}
         </p>
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
         {onReset && (
           confirmReset ? (
-            <div className="inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-destructive/50 bg-destructive/15 px-2.5 py-1.5">
-              <span className="text-[0.72rem] text-foreground">Reset?</span>
+            <div className="inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-destructive/45 bg-destructive/15 px-2 py-1 backdrop-blur-sm">
+              <span className="text-[0.68rem] text-foreground">Reset?</span>
               <button
                 type="button"
                 onClick={() => {
                   onReset();
                   setConfirmReset(false);
                 }}
-                className="min-h-[30px] rounded-[var(--radius)] bg-destructive px-2.5 text-[0.7rem] font-bold uppercase tracking-[0.04em] text-destructive-foreground"
+                className="min-h-[26px] rounded-[var(--radius)] bg-destructive px-2 text-[0.66rem] font-bold uppercase tracking-[0.04em] text-destructive-foreground"
               >
                 Confirm
               </button>
@@ -60,16 +60,16 @@ export function CmsSectionHeader({
                 type="button"
                 onClick={() => setConfirmReset(false)}
                 aria-label="Cancel reset"
-                className="flex size-7 items-center justify-center rounded-[var(--radius)] text-muted-foreground hover:text-foreground"
+                className="flex size-6 items-center justify-center rounded-[var(--radius)] text-muted-foreground hover:text-foreground"
               >
-                <X className="size-3.5" aria-hidden="true" />
+                <X className="size-3" aria-hidden="true" />
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="btn-secondary min-h-[40px] px-3 text-[0.72rem]"
+              className="btn-secondary min-h-[34px] px-2.5 text-[0.68rem]"
             >
               <RotateCcw className="size-3.5 shrink-0" aria-hidden="true" />
               <span>{resetLabel}</span>
@@ -122,32 +122,32 @@ export function CmsCard({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[var(--radius-card)] border transition-colors",
+        "cms-glass overflow-hidden rounded-[var(--radius-card)] transition-colors",
         tone === "accent"
-          ? "border-accent/40 bg-muted/40"
+          ? "!border-accent/40"
           : tone === "dashed"
-            ? "border-dashed border-foreground/20 bg-muted/25"
-            : "border-foreground/15 bg-muted/30",
+            ? "!border-dashed !border-foreground/22 opacity-90"
+            : "",
         highlighted && "ring-2 ring-accent/70",
       )}
     >
-      <div className="flex flex-wrap items-center gap-2 px-4 py-3 sm:flex-nowrap sm:gap-3">
+      <div className="flex flex-wrap items-center gap-2 px-3.5 py-2.5 sm:flex-nowrap sm:gap-2.5">
         <button
           type="button"
           onClick={onToggleExpand}
           aria-expanded={expanded}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
         >
           {leading && <div className="shrink-0">{leading}</div>}
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate font-[family-name:var(--font-heading)] text-[1.02rem] uppercase leading-[1.15] tracking-[0.02em] text-foreground">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="truncate font-[family-name:var(--font-heading)] text-[0.95rem] uppercase leading-[1.15] tracking-[0.02em] text-foreground">
                 {title || "Untitled"}
               </span>
               {badges}
             </div>
             {subtitle && (
-              <p className="mt-0.5 truncate text-[0.76rem] text-muted-foreground">{subtitle}</p>
+              <p className="mt-0.5 truncate text-[0.72rem] text-muted-foreground">{subtitle}</p>
             )}
           </div>
           <ChevronDown
@@ -159,7 +159,7 @@ export function CmsCard({
           />
         </button>
 
-        <div className="flex shrink-0 items-center gap-1 border-l border-foreground/10 pl-2">
+        <div className="flex shrink-0 items-center gap-0.5 border-l border-foreground/10 pl-1.5">
           {onMoveUp && (
             <button
               type="button"
@@ -167,7 +167,7 @@ export function CmsCard({
               disabled={!canMoveUp}
               aria-label="Move up"
               title="Move up"
-              className="flex size-8 items-center justify-center rounded-[var(--radius)] border border-transparent text-muted-foreground transition-colors hover:border-foreground/15 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex size-7 items-center justify-center rounded-[var(--radius)] border border-transparent text-muted-foreground transition-colors hover:border-foreground/15 hover:bg-background/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ArrowUp className="size-3.5" aria-hidden="true" />
             </button>
@@ -179,7 +179,7 @@ export function CmsCard({
               disabled={!canMoveDown}
               aria-label="Move down"
               title="Move down"
-              className="flex size-8 items-center justify-center rounded-[var(--radius)] border border-transparent text-muted-foreground transition-colors hover:border-foreground/15 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex size-7 items-center justify-center rounded-[var(--radius)] border border-transparent text-muted-foreground transition-colors hover:border-foreground/15 hover:bg-background/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ArrowDown className="size-3.5" aria-hidden="true" />
             </button>
@@ -190,7 +190,7 @@ export function CmsCard({
               onClick={onDuplicate}
               aria-label="Duplicate"
               title="Duplicate"
-              className="flex size-8 items-center justify-center rounded-[var(--radius)] border border-transparent text-muted-foreground transition-colors hover:border-foreground/15 hover:text-accent"
+              className="flex size-7 items-center justify-center rounded-[var(--radius)] border border-transparent text-muted-foreground transition-colors hover:border-foreground/15 hover:bg-background/40 hover:text-accent"
             >
               <Copy className="size-3.5" aria-hidden="true" />
             </button>
@@ -204,7 +204,7 @@ export function CmsCard({
                     setConfirmDelete(false);
                     onDelete();
                   }}
-                  className="h-8 rounded-[var(--radius)] bg-destructive px-2 text-[0.66rem] font-bold uppercase tracking-[0.04em] text-destructive-foreground"
+                  className="h-7 rounded-[var(--radius)] bg-destructive px-2 text-[0.64rem] font-bold uppercase tracking-[0.04em] text-destructive-foreground"
                 >
                   Delete
                 </button>
@@ -212,9 +212,9 @@ export function CmsCard({
                   type="button"
                   onClick={() => setConfirmDelete(false)}
                   aria-label="Cancel delete"
-                  className="flex size-7 items-center justify-center rounded-[var(--radius)] text-muted-foreground hover:text-foreground"
+                  className="flex size-6 items-center justify-center rounded-[var(--radius)] text-muted-foreground hover:text-foreground"
                 >
-                  <X className="size-3.5" aria-hidden="true" />
+                  <X className="size-3" aria-hidden="true" />
                 </button>
               </div>
             ) : (
@@ -223,7 +223,7 @@ export function CmsCard({
                 onClick={() => setConfirmDelete(true)}
                 aria-label={deleteLabel}
                 title={deleteLabel}
-                className="flex size-8 items-center justify-center rounded-[var(--radius)] border border-transparent text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/15 hover:text-foreground"
+                className="flex size-7 items-center justify-center rounded-[var(--radius)] border border-transparent text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/15 hover:text-foreground"
               >
                 <Trash2 className="size-3.5" aria-hidden="true" />
               </button>
@@ -233,7 +233,7 @@ export function CmsCard({
       </div>
 
       {expanded && (
-        <div className="flex flex-col gap-4 border-t border-foreground/10 bg-background/35 p-4 sm:p-5">
+        <div className="flex flex-col gap-3 border-t border-foreground/10 bg-background/30 p-3.5 sm:p-4">
           {children}
         </div>
       )}
@@ -286,8 +286,8 @@ export function CmsImageField({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-[var(--radius)] border border-foreground/12 bg-background/55 p-3.5 sm:flex-row sm:items-start">
-      <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-[var(--radius)] border border-foreground/15 bg-muted sm:w-32">
+    <div className="cms-glass-subtle flex flex-col gap-2.5 rounded-[var(--radius)] p-3 sm:flex-row sm:items-start">
+      <div className="relative h-20 w-full shrink-0 overflow-hidden rounded-[var(--radius)] border border-foreground/12 bg-background/50 sm:w-28">
         {src ? (
           <img
             src={src}
@@ -378,11 +378,11 @@ export function CmsEmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border border-dashed border-foreground/25 bg-muted/20 px-6 py-12 text-center">
+    <div className="cms-glass-subtle flex flex-col items-center justify-center gap-2.5 rounded-[var(--radius-card)] !border-dashed !border-foreground/22 px-5 py-9 text-center">
       <p className="font-[family-name:var(--font-heading)] text-[length:var(--text-h3)] uppercase leading-[1.1] text-foreground">
         {title}
       </p>
-      <p className="max-w-[42ch] text-pretty text-[length:var(--text-small)] leading-[1.5] text-muted-foreground">
+      <p className="max-w-[42ch] text-pretty text-[0.78rem] leading-[1.45] text-muted-foreground">
         {description}
       </p>
       {action && <div className="pt-1">{action}</div>}

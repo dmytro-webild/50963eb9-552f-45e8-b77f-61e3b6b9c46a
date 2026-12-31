@@ -335,6 +335,59 @@
     background-position: calc(100% / 7) 0, calc(600% / 7) 0;
     background-repeat: no-repeat;
   }
+
+  .cms-shell {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(60rem 36rem at 8% 4%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
+      radial-gradient(48rem 32rem at 92% 18%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 60%),
+      radial-gradient(44rem 34rem at 55% 96%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 65%),
+      linear-gradient(180deg, color-mix(in srgb, var(--muted) 30%, transparent) 0%, transparent 45%);
+  }
+
+  .cms-glass {
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--muted) 68%, transparent) 0%,
+      color-mix(in srgb, var(--background) 52%, transparent) 100%
+    );
+    border: 1px solid color-mix(in srgb, var(--foreground) 13%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 9%, transparent),
+      0 10px 30px -18px color-mix(in srgb, var(--deep) 85%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .cms-glass-strong {
+    background: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--background) 78%, transparent) 0%,
+      color-mix(in srgb, var(--muted) 66%, transparent) 100%
+    );
+    border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 10%, transparent),
+      0 18px 42px -20px color-mix(in srgb, var(--deep) 92%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  .cms-glass-subtle {
+    background: color-mix(in srgb, var(--background) 44%, transparent);
+    border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 5%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+    backdrop-filter: blur(12px) saturate(125%);
+  }
+
+  /* Soften inner editor cards rendered inside the CMS workspace into matching frosted glass */
+  .cms-workspace :is(.bg-muted\/30, .bg-muted\/35, .bg-muted\/40, .bg-muted\/25) {
+    background-color: color-mix(in srgb, var(--muted) 52%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    backdrop-filter: blur(16px) saturate(135%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 7%, transparent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

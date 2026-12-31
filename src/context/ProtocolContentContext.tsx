@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import {
   DEFAULT_PROTOCOL_CONTENT,
   type AllianceContact,
-  type AlliancesGalleryContent,
   type CommunityShowcaseContent,
   type ContactCardContent,
   type FaqCategory,
@@ -63,7 +62,6 @@ function mergeStoredContent(raw: unknown, base: ProtocolContentData = DEFAULT_PR
     planSteps: asBoolean(visRaw.planSteps, base.sectionVisibility.planSteps),
     conversionJourney: asBoolean(visRaw.conversionJourney, base.sectionVisibility.conversionJourney),
     communityShowcase: asBoolean(visRaw.communityShowcase, base.sectionVisibility.communityShowcase),
-    alliancesGallery: asBoolean(visRaw.alliancesGallery, base.sectionVisibility.alliancesGallery),
     tierReference: asBoolean(visRaw.tierReference, base.sectionVisibility.tierReference),
     migrationCenter: asBoolean(visRaw.migrationCenter, base.sectionVisibility.migrationCenter),
     playerStories: asBoolean(visRaw.playerStories, base.sectionVisibility.playerStories),
@@ -139,14 +137,6 @@ function mergeStoredContent(raw: unknown, base: ProtocolContentData = DEFAULT_PR
     pillars: Array.isArray(commRaw.pillars)
       ? (commRaw.pillars as CommunityShowcaseContent["pillars"])
       : base.communityShowcase.pillars,
-  };
-
-  const galRaw = isRecord(raw.alliancesGallery) ? raw.alliancesGallery : {};
-  const alliancesGallery: AlliancesGalleryContent = {
-    title: asString(galRaw.title, base.alliancesGallery.title),
-    items: Array.isArray(galRaw.items)
-      ? (galRaw.items as AlliancesGalleryContent["items"])
-      : base.alliancesGallery.items,
   };
 
   const tierRaw = isRecord(raw.tierReference) ? raw.tierReference : {};
@@ -266,7 +256,6 @@ function mergeStoredContent(raw: unknown, base: ProtocolContentData = DEFAULT_PR
     planSteps,
     journeySteps,
     communityShowcase,
-    alliancesGallery,
     tierReference,
     migrationCenter,
     playerStories,
@@ -559,7 +548,6 @@ export function ProtocolContentProvider({ children }: { children: ReactNode }) {
       faqItems: 0,
       faqCategories: 0,
       allianceContacts: 0,
-      galleryItems: 0,
       tiers: 0,
       pillars: 0,
     };
@@ -583,7 +571,6 @@ export function ProtocolContentProvider({ children }: { children: ReactNode }) {
       }
 
       const comm = isRecord(parsed.communityShowcase) ? parsed.communityShowcase : null;
-      const gal = isRecord(parsed.alliancesGallery) ? parsed.alliancesGallery : null;
       const tier = isRecord(parsed.tierReference) ? parsed.tierReference : null;
 
       return {
@@ -594,7 +581,6 @@ export function ProtocolContentProvider({ children }: { children: ReactNode }) {
           faqItems: Array.isArray(parsed.faqItems) ? parsed.faqItems.length : 0,
           faqCategories: Array.isArray(parsed.faqCategories) ? parsed.faqCategories.length : 0,
           allianceContacts: Array.isArray(parsed.allianceContacts) ? parsed.allianceContacts.length : 0,
-          galleryItems: gal && Array.isArray(gal.items) ? gal.items.length : 0,
           tiers: tier && Array.isArray(tier.items) ? tier.items.length : 0,
           pillars: comm && Array.isArray(comm.pillars) ? comm.pillars.length : 0,
         },

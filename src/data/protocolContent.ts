@@ -4,7 +4,6 @@ export type SectionVisibility = {
   planSteps: boolean;
   conversionJourney: boolean;
   communityShowcase: boolean;
-  alliancesGallery: boolean;
   tierReference: boolean;
   migrationCenter: boolean;
   playerStories: boolean;
@@ -79,18 +78,6 @@ export type PlanStepsSectionContent = {
   title: string;
   viewText: string;
   items: PlanStepItem[];
-};
-
-export type GalleryItem = {
-  id: string;
-  name?: string;
-  imageSrc: string;
-  imageAlt: string;
-};
-
-export type AlliancesGalleryContent = {
-  title: string;
-  items: GalleryItem[];
 };
 
 export type MigrationTierPlan = {
@@ -322,7 +309,6 @@ export type ProtocolContentData = {
   planSteps: PlanStepsSectionContent;
   journeySteps: JourneyStep[];
   communityShowcase: CommunityShowcaseContent;
-  alliancesGallery: AlliancesGalleryContent;
   tierReference: TierReferenceContent;
   migrationCenter: MigrationCenterHeaderContent;
   playerStories: PlayerStory[];
@@ -344,7 +330,6 @@ export const SECTION_VISIBILITY: SectionVisibility = {
   planSteps: true,
   conversionJourney: true,
   communityShowcase: true,
-  alliancesGallery: true,
   tierReference: true,
   migrationCenter: true,
   playerStories: true,
@@ -380,7 +365,7 @@ export const HERO_CONTENT: HeroSectionContent = {
   primaryButtonText: "Calculate Your Tier",
   primaryButtonHref: "#migration-center",
   secondaryButtonText: "Explore Alliances",
-  secondaryButtonHref: "#gallery",
+  secondaryButtonHref: "#recruitment",
   stats: [
     { id: "hero-stat-1", value: "778", label: "First migration" },
     { id: "hero-stat-2", value: "11", label: "Active alliances" },
@@ -449,7 +434,7 @@ export const PLAN_STEPS_CONTENT: PlanStepsSectionContent = {
       description:
         "Compare our state lineup and see where active mid-spenders, disciplined F2P grinders, and rally leads fit best.",
       meta: "Step 02",
-      href: "#gallery",
+      href: "#recruitment",
       imageSrc:
         "https://img.b2bpic.net/free-photo/army-officers-managing-air-traffic-control-using-radar-surveillance-software-tablet-close-up_482257-134620.jpg",
       imageAlt: "Coordinators reviewing radar tracking on a tablet",
@@ -486,84 +471,6 @@ export const PLAN_STEPS_CONTENT: PlanStepsSectionContent = {
       imageSrc:
         "https://img.b2bpic.net/free-photo/high-tech-ar-headset-surrounded-by-bright-blue-neon-colors_23-2151255147.jpg",
       imageAlt: "High-tech headset lit by blue neon light",
-    },
-  ],
-};
-
-export const ALLIANCES_GALLERY_CONTENT: AlliancesGalleryContent = {
-  title: "Alliances",
-  items: [
-    {
-      id: "gal-1",
-      name: "SWRD",
-      imageSrc: "https://img.b2bpic.net/free-photo/cybersecurity-concept-illustration_23-2151883546.jpg",
-      imageAlt: "SWRD alliance artwork featuring a dark glowing digital shield and network",
-    },
-    {
-      id: "gal-2",
-      name: "KoS",
-      imageSrc: "https://img.b2bpic.net/free-photo/intricate-3d-cross-with-bright-lights_23-2151004868.jpg",
-      imageAlt: "KoS alliance artwork featuring an illuminated metallic cross emblem",
-    },
-    {
-      id: "gal-3",
-      name: "BoTH",
-      imageSrc:
-        "https://img.b2bpic.net/free-photo/abstract-metallic-textures-perforated-metal-background_1048-6358.jpg",
-      imageAlt: "BoTH alliance artwork showing dark brushed and perforated steel armor plating",
-    },
-    {
-      id: "gal-4",
-      name: "DVSW",
-      imageSrc:
-        "https://img.b2bpic.net/free-photo/3d-cracked-grunge-metal-background-with-cogs-gears_1048-11667.jpg",
-      imageAlt: "DVSW alliance artwork showing weathered industrial metal gears and machinery",
-    },
-    {
-      id: "gal-5",
-      name: "FLGN",
-      imageSrc:
-        "https://img.b2bpic.net/free-photo/inside-view-pipe-tube-pipeline-construction_342744-362.jpg",
-      imageAlt: "FLGN alliance artwork looking down a reinforced steel tunnel corridor",
-    },
-    {
-      id: "gal-6",
-      name: "State 778 · Armored Shield",
-      imageSrc: "https://img.b2bpic.net/free-photo/rounded-metallic-shape-background_1048-1913.jpg",
-      imageAlt: "Curved dark steel surface representing State 778's state-wide NAP protection",
-    },
-    {
-      id: "gal-7",
-      name: "State 778 · Grid Formation",
-      imageSrc: "https://img.b2bpic.net/free-photo/metallic-background-with-squared-shapes_1048-1931.jpg",
-      imageAlt: "Layered geometric metal panels representing coordinated State 778 defense",
-    },
-    {
-      id: "gal-8",
-      name: "State 778 · Rally Staging",
-      imageSrc:
-        "https://img.b2bpic.net/free-photo/roundel-parking-garage-hamburg-germany_181624-42134.jpg",
-      imageAlt: "Spiral concrete ramp echoing organized State 778 rally staging nights",
-    },
-    {
-      id: "gal-9",
-      name: "State 778 · Frontier Zone",
-      imageSrc: "https://img.b2bpic.net/free-photo/photo-ground-texture-pattern_58702-15806.jpg",
-      imageAlt: "Rugged ground texture representing contested battlefield territory around State 778",
-    },
-    {
-      id: "gal-10",
-      name: "State 778 · Capitol District",
-      imageSrc:
-        "https://img.b2bpic.net/free-photo/shadows-made-by-daylight-city-with-architecture_23-2149451203.jpg",
-      imageAlt: "High-contrast concrete architecture representing State 778's central Capitol district",
-    },
-    {
-      id: "gal-11",
-      name: "State 778 · Open Roster Slot",
-      imageSrc:
-        "https://img.b2bpic.net/free-photo/dark-grunge-with-cutout-showing-perforated-metal_1048-10847.jpg",
-      imageAlt: "Dark perforated steel frame marking an additional State 778 alliance roster slot",
     },
   ],
 };
@@ -1237,7 +1144,7 @@ export const CONVERSION_JOURNEY_STEPS: JourneyStep[] = [
     label: "EXPLORE",
     ctaText: "Explore 11 Alliances",
     description: "Compare the full state lineup",
-    href: "#gallery",
+    href: "/alliances",
   },
   {
     id: "select",
@@ -1507,7 +1414,6 @@ export const DEFAULT_PROTOCOL_CONTENT: ProtocolContentData = {
   planSteps: PLAN_STEPS_CONTENT,
   journeySteps: CONVERSION_JOURNEY_STEPS,
   communityShowcase: COMMUNITY_SHOWCASE,
-  alliancesGallery: ALLIANCES_GALLERY_CONTENT,
   tierReference: TIER_REFERENCE_CONTENT,
   migrationCenter: MIGRATION_CENTER_HEADER,
   playerStories: PLAYER_STORIES,
