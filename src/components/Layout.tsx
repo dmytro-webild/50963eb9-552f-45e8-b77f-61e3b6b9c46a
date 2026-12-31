@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from "react-router-dom";
 import NavbarYellowTileMedia from "@/components/navbars/NavbarYellowTileMedia";
 import FooterColumnLines from "@/components/sections/footer/FooterColumnLines";
+import RandomTransmissionPopup from "@/components/RandomTransmissionPopup";
 import { useProtocolContent } from "@/context/useProtocolContent";
 
 export default function Layout() {
@@ -104,6 +105,7 @@ export default function Layout() {
           logoSrc={siteSettings.logoSrc}
         />
       </footer>
+      <RandomTransmissionPopup />
     </div>
   );
 }
