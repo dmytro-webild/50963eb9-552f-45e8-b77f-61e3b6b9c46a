@@ -13,6 +13,7 @@ import {
   Info,
   Search,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import type { AuditSummary, CmsTabId } from "@/utils/cmsAudit";
@@ -37,12 +38,14 @@ export type OverviewSectionGroup = {
 export function CmsOverview({
   audit,
   sectionGroups,
+  accessUserCount,
   onNavigate,
   onQuickExport,
   onQuickSnapshot,
 }: {
   audit: AuditSummary;
   sectionGroups?: OverviewSectionGroup[];
+  accessUserCount?: number;
   onNavigate: (tab: CmsTabId, itemId?: string) => void;
   onQuickExport: () => void;
   onQuickSnapshot: () => void;
@@ -113,6 +116,16 @@ export function CmsOverview({
               <ClipboardCheck className="size-3.5 shrink-0" aria-hidden="true" />
               <span>Verification Log</span>
             </button>
+            {accessUserCount !== undefined && (
+              <button
+                type="button"
+                onClick={() => onNavigate("access")}
+                className="btn-secondary min-h-[34px] px-3 text-[0.68rem]"
+              >
+                <ShieldCheck className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+                <span>Access &amp; Users ({accessUserCount})</span>
+              </button>
+            )}
             <Link to="/" className="btn-secondary min-h-[34px] px-3 text-[0.68rem]">
               <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
               <span>Live Site</span>

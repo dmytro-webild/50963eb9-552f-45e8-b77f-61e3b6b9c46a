@@ -411,23 +411,17 @@ const AllianceRecruitmentContact = ({
         <div className="flex flex-col gap-3 border-t border-foreground/10 pt-5 text-[length:var(--text-small)] leading-[1.5] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             {reportedPowerCount < alliances.length
-              ? "Confirmed global power values are shown above; remaining alliances display TBD until updated in Alliance Management."
-              : "Global power values reflect the current State 778 alliance roster and can be updated anytime in Alliance Management."}
+              ? "Confirmed global power values are shown above; remaining alliances display TBD until updated in the Content Studio."
+              : "Global power values reflect the current State 778 alliance roster managed from the Content Studio."}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link
               to="/alliances"
               className="btn-primary min-h-[40px] px-4 text-[0.76rem]"
             >
-              <span>Manage All Alliances</span>
+              <span>View Power Rankings</span>
               <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
             </Link>
-            <a
-              href="#testimonials-alliances"
-              className="w-fit font-bold uppercase tracking-[0.06em] text-accent underline underline-offset-4 hover:opacity-80"
-            >
-              Quick Edit
-            </a>
           </div>
         </div>
       </div>
