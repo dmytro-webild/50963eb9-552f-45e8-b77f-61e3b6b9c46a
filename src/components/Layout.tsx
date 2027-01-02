@@ -18,7 +18,7 @@ export default function Layout() {
     ...(sectionVisibility.stateMigrationGuide ? [{ name: "Guide", href: anchor("#state-migration-guide") }] : []),
     ...(sectionVisibility.faqGuide ? [{ name: "FAQ", href: anchor("#faq") }] : []),
     ...(sectionVisibility.recruitmentDirectory ? [{ name: "Alliance Power", href: anchor("#recruitment") }] : []),
-    { name: "Alliance Manager", href: "/alliances" },
+    { name: "Alliance Rankings", href: "/alliances" },
   ];
 
   const footerColumns = [
@@ -43,7 +43,7 @@ export default function Layout() {
       title: "Recruitment",
       links: [
         ...(sectionVisibility.recruitmentDirectory ? [{ text: "Alliances & Power", href: anchor("#recruitment") }] : []),
-        { text: "Alliance Management", href: "/alliances" },
+        { text: "Alliance Rankings", href: "/alliances" },
         ...(sectionVisibility.migrationCenter ? [{ text: "Apply Now", href: anchor("#migration-application") }] : []),
         ...(sectionVisibility.contactCard ? [{ text: "Contact", href: anchor("#contact") }] : []),
       ],

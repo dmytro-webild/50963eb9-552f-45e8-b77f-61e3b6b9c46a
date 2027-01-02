@@ -10,7 +10,6 @@ import MetricsOdometerColumns from "@/components/sections/metrics/MetricsOdomete
 import StateMigrationGuide from "@/components/sections/guide/StateMigrationGuide";
 import FaqMigrationGuide from "@/components/sections/faq/FaqMigrationGuide";
 import AllianceRecruitmentContact from "@/components/sections/contact/AllianceRecruitmentContact";
-import TestimonialsAlliancesEditorSection from "@/components/sections/community/TestimonialsAlliancesEditorSection";
 import ContactGhostWordCard from "@/components/sections/contact/ContactGhostWordCard";
 import { useProtocolContent } from "@/context/useProtocolContent";
 
@@ -253,17 +252,6 @@ export default function HomePage() {
           data-section="recruitment"
         >
           <AllianceRecruitmentContact contacts={allianceContacts} />
-        </div>
-      )}
-
-      {(sectionVisibility.playerStories || sectionVisibility.recruitmentDirectory) && (
-        <div
-          id="testimonials-alliances"
-          data-webild-section="TestimonialsAlliancesEditorSection"
-          data-webild-section-id="TestimonialsAlliancesEditorSection-1"
-          data-section="testimonials-alliances"
-        >
-          <TestimonialsAlliancesEditorSection />
         </div>
       )}
 

@@ -19,6 +19,8 @@ import {
   Layers,
   LayoutDashboard,
   ListChecks,
+  Lock,
+  LogOut,
   Mail,
   Map as MapIcon,
   Menu,
@@ -28,6 +30,7 @@ import {
   Redo2,
   Save,
   Search,
+  ShieldCheck,
   Sparkles,
   Undo2,
   Users,
@@ -36,7 +39,19 @@ import {
 } from "lucide-react";
 import { useProtocolContent } from "@/context/useProtocolContent";
 import { formatBytes, runContentAudit, type CmsTabId } from "@/utils/cmsAudit";
+import {
+  CMS_ACCESS_EVENT,
+  CMS_USERS_STORAGE_KEY,
+  clearCmsSession,
+  getActiveCmsUser,
+  getFirstAllowedTab,
+  hasTabPermission,
+  loadCmsUsers,
+  type CmsUser,
+} from "@/utils/cmsAccess";
 import { CmsOverview, type OverviewSectionGroup } from "@/components/cms/CmsOverview";
+import { CmsAccessEditor } from "@/components/cms/CmsAccessEditor";
+import { CmsAccessGate } from "@/components/cms/CmsAccessGate";
 import { CmsMigrationVerificationLog } from "@/components/cms/CmsMigrationVerificationLog";
 import { CmsMediaLibrary } from "@/components/cms/CmsMediaLibrary";
 import {
@@ -97,6 +112,7 @@ const NAV_GROUPS: { id: NavGroupId; label: string }[] = [
 
 const NAV_ENTRIES: NavEntry[] = [
   { id: "overview", label: "Overview", group: "workspace", icon: LayoutDashboard },
+  { id: "access", label: "Access & Users", group: "workspace", icon: ShieldCheck },
   { id: "verification", label: "Verification Log", group: "workspace", icon: ClipboardCheck },
   { id: "media", label: "Media Library", group: "workspace", icon: ImageIcon },
   { id: "history", label: "History & Backups", group: "workspace", icon: History },
@@ -177,6 +193,45 @@ export default function AdminPage() {
   const [statusMessage, setStatusMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [pendingVerifications, setPendingVerifications] = useState<number>(() =>
     loadMigrationLog().filter((r) => r.verificationStatus === "pending_review").length,
+  );
+  const [cmsUsers, setCmsUsers] = useState<CmsUser[]>(() => loadCmsUsers());
+  const [currentUser, setCurrentUser] = useState<CmsUser | null>(() => getActiveCmsUser());
+
+  const syncAccessState = useCallback(() => {
+    setCmsUsers(loadCmsUsers());
+    setCurrentUser(getActiveCmsUser());
+  }, []);
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === CMS_USERS_STORAGE_KEY || event.key === null) {
+        syncAccessState();
+      }
+    };
+    window.addEventListener(CMS_ACCESS_EVENT, syncAccessState);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(CMS_ACCESS_EVENT, syncAccessState);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [syncAccessState]);
+
+  const handleSignOut = useCallback(() => {
+    clearCmsSession();
+    setCurrentUser(null);
+    setMobileNavOpen(false);
+    setPaletteOpen(false);
+  }, []);
+
+  const handleAuthenticated = useCallback(
+    (user: CmsUser) => {
+      setCmsUsers(loadCmsUsers());
+      setCurrentUser(user);
+      if (!hasTabPermission(user, activeTab)) {
+        setSearchParams({ tab: getFirstAllowedTab(user) }, { replace: true });
+      }
+    },
+    [activeTab, setSearchParams],
   );
 
   // Ensure the group containing the active tab is expanded
@@ -297,6 +352,7 @@ export default function AdminPage() {
   const getBadgeCount = useCallback(
     (id: CmsTabId): number | null => {
       if (id === "overview") return audit.issues.filter((i) => i.severity === "blocker").length || null;
+      if (id === "access") return cmsUsers.length || null;
       if (id === "verification") return pendingVerifications || null;
       if (id === "stories") return audit.pendingStories || null;
       if (id === "recruitment") return audit.placeholderContacts || null;
@@ -304,26 +360,35 @@ export default function AdminPage() {
       if (id === "media") return audit.missingAltCount || null;
       return null;
     },
-    [audit, pendingVerifications],
+    [audit, cmsUsers.length, pendingVerifications],
+  );
+
+  const allowedNavEntries = useMemo(
+    () => NAV_ENTRIES.filter((entry) => hasTabPermission(currentUser, entry.id)),
+    [currentUser],
   );
 
   const overviewGroups = useMemo<OverviewSectionGroup[]>(
     () =>
-      NAV_GROUPS.filter((g) => g.id !== "workspace").map((group) => ({
-        id: group.id,
-        label: group.label,
-        items: NAV_ENTRIES.filter((entry) => entry.group === group.id).map((entry) => ({
-          id: entry.id,
-          label: entry.label,
-          visibilityKey: entry.visibilityKey,
-          badge: getBadgeCount(entry.id) ?? undefined,
-        })),
-      })),
-    [getBadgeCount],
+      NAV_GROUPS.filter((g) => g.id !== "workspace")
+        .map((group) => ({
+          id: group.id,
+          label: group.label,
+          items: allowedNavEntries
+            .filter((entry) => entry.group === group.id)
+            .map((entry) => ({
+              id: entry.id,
+              label: entry.label,
+              visibilityKey: entry.visibilityKey,
+              badge: getBadgeCount(entry.id) ?? undefined,
+            })),
+        }))
+        .filter((g) => g.items.length > 0),
+    [allowedNavEntries, getBadgeCount],
   );
 
   const commands = useMemo<CommandItem[]>(() => {
-    const sectionCommands: CommandItem[] = NAV_ENTRIES.map((entry) => ({
+    const sectionCommands: CommandItem[] = allowedNavEntries.map((entry) => ({
       id: `nav-${entry.id}`,
       label: entry.label,
       group: "Sections",
@@ -341,24 +406,26 @@ export default function AdminPage() {
         : []),
     ];
     return [...actionCommands, ...sectionCommands];
-  }, [navigateTab, handleQuickSnapshot, handleExport, canUndo, canRedo, undo, redo]);
+  }, [allowedNavEntries, navigateTab, handleQuickSnapshot, handleExport, canUndo, canRedo, undo, redo]);
 
   const filteredGroups = useMemo(() => {
     const q = navFilter.trim().toLowerCase();
     return NAV_GROUPS.map((group) => ({
       ...group,
-      items: NAV_ENTRIES.filter((entry) => {
+      items: allowedNavEntries.filter((entry) => {
         if (entry.group !== group.id) return false;
         if (!q) return true;
         return entry.label.toLowerCase().includes(q) || group.label.toLowerCase().includes(q);
       }),
     })).filter((g) => g.items.length > 0);
-  }, [navFilter]);
+  }, [allowedNavEntries, navFilter]);
 
   // Sibling pills shown in the compact mobile horizontal strip
   const mobileQuickEntries = useMemo(() => {
-    const currentSiblings = NAV_ENTRIES.filter((e) => e.group === activeEntry.group);
-    const workspaceCore = NAV_ENTRIES.filter((e) => e.id === "overview" || e.id === "verification");
+    const currentSiblings = allowedNavEntries.filter((e) => e.group === activeEntry.group);
+    const workspaceCore = allowedNavEntries.filter(
+      (e) => e.id === "overview" || e.id === "access" || e.id === "verification",
+    );
     const seen = new Set<CmsTabId>();
     const list: NavEntry[] = [];
     for (const item of [...workspaceCore, ...currentSiblings]) {
@@ -368,7 +435,7 @@ export default function AdminPage() {
       }
     }
     return list;
-  }, [activeEntry.group]);
+  }, [allowedNavEntries, activeEntry.group]);
 
   const renderNavGroups = (isMobileDrawer = false) => (
     <div className="flex flex-col gap-2">
@@ -481,6 +548,29 @@ export default function AdminPage() {
         })
       )}
 
+      {/* Active session card */}
+      {currentUser && (
+        <div className="cms-glass-subtle flex items-center justify-between gap-2 rounded-[var(--radius)] px-2.5 py-2">
+          <div className="min-w-0">
+            <p className="truncate text-[0.7rem] font-bold text-foreground">
+              {currentUser.name}
+            </p>
+            <p className="truncate text-[0.6rem] uppercase tracking-[0.06em] text-accent">
+              {currentUser.role === "guest" ? "Guest · Passcode" : currentUser.role}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            title="Lock / Sign out"
+            aria-label="Lock CMS and sign out"
+            className="flex size-7 shrink-0 items-center justify-center rounded-[var(--radius)] border border-foreground/14 bg-background/45 text-muted-foreground transition-colors hover:border-accent hover:text-accent"
+          >
+            <LogOut className="size-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {/* Compact storage meter */}
       <button
         type="button"
@@ -506,16 +596,64 @@ export default function AdminPage() {
     </div>
   );
 
+  if (!currentUser) {
+    return (
+      <CmsAccessGate
+        hasAnyUsers={cmsUsers.length > 0}
+        hasAnyGuests={cmsUsers.some((u) => u.role === "guest" && u.enabled)}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
+
+  const canViewActiveTab = hasTabPermission(currentUser, activeTab);
+  const canViewAccess = hasTabPermission(currentUser, "access");
+  const firstAllowed = getFirstAllowedTab(currentUser);
+
   const renderActiveEditor = () => {
+    if (!canViewActiveTab) {
+      return (
+        <div className="cms-glass flex flex-col items-start gap-3 rounded-[var(--radius-card)] p-5 sm:p-6">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/45 bg-destructive/15 px-2.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-[0.08em] text-foreground">
+            <Lock className="size-3 shrink-0" aria-hidden="true" />
+            <span>Permission Required</span>
+          </span>
+          <h2 className="text-[1.4rem] leading-tight text-foreground">
+            Section Restricted
+          </h2>
+          <p className="max-w-[52ch] text-[0.8rem] leading-[1.5] text-muted-foreground">
+            Your account ({currentUser.name}) does not have permission to edit{" "}
+            <strong className="text-foreground">{activeEntry.label}</strong>. Ask an Owner to update your permissions in Access &amp; Users.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigateTab(firstAllowed)}
+            className="btn-primary min-h-[36px] px-4 text-[0.72rem]"
+          >
+            Go to Allowed Section
+          </button>
+        </div>
+      );
+    }
+
     switch (activeTab) {
       case "overview":
         return (
           <CmsOverview
             audit={audit}
             sectionGroups={overviewGroups}
+            accessUserCount={canViewAccess ? cmsUsers.length : undefined}
             onNavigate={navigateTab}
             onQuickExport={handleExport}
             onQuickSnapshot={handleQuickSnapshot}
+          />
+        );
+      case "access":
+        return (
+          <CmsAccessEditor
+            currentUser={currentUser}
+            onNotify={notify}
+            onSignOut={handleSignOut}
           />
         );
       case "verification":
@@ -674,6 +812,17 @@ export default function AdminPage() {
             >
               <Download className="size-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Export</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              title={`Signed in as ${currentUser.name} — Click to lock`}
+              aria-label="Lock CMS and sign out"
+              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-[var(--radius)] border border-foreground/14 bg-background/45 px-2.5 text-[0.68rem] font-bold uppercase tracking-[0.05em] text-foreground transition-colors hover:border-accent hover:text-accent"
+            >
+              <LogOut className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden xl:inline">{currentUser.name}</span>
             </button>
           </div>
         </div>
